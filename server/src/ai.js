@@ -129,16 +129,22 @@ export function yesNo(text) {
   return null;
 }
 
-/** Sì o no alla telefonata di conferma, senza passare dall'IA. null = non è una risposta netta. */
+const YES_WORDS = /^(si|sisi|certo|certamente|sicuro|bene|ok|okay|d'accordo|daccordo|esatto|perfetto|confermo|confermato|vengo|verro|volentieri|benissimo|assolutamente)$/;
+const NO_WORDS = /^(no|nono|impossibile)$/;
+const FILLER = /^(va|che|ci|sono|saro|e|eh|ah|io|grazie|mille|molto|tanto|mi|dispiace|posso|riesco|venire|non|come|perche|ciao|buongiorno|coperto)$/;
+
+/** Sì o no alla telefonata di conferma, senza IA. Accetta solo frasi fatte di parole di risposta:
+ *  rumori e conversazioni vicine danno null. */
 export function quickConfirm(text) {
-  const t = String(text).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim();
-  if (/^(come no|perche no|e come no)$/.test(t)) return "si";
-  // "Sì, pronto?" o "sì, dimmi" sono saluti, non una conferma.
-  if (!t || /\b(pronto|dimmi|mi dica|chi e|chi parla|chi sei)\b/.test(t)) return null;
-  // Domande, accompagnatori e frasi lunghe: serve capirle bene.
-  if (text.includes("?") || /\b(con|porto|insieme|ma|pero|forse|magari|quando|dove|che ora|quanto|devo)\b/.test(t) || t.split(" ").length > 8) return null;
-  const no = /\b(no|nono|non (posso|vengo|verro|confermo|riesco|ci sono|ci saro|mi interessa|voglio|me la sento)|impossibile|annulla)\b/.test(t);
-  const yes = /\b(si|sisi|certo|certamente|sicuro|va bene|ok|okay|d'accordo|daccordo|esatto|perfetto|confermo|confermato|vengo|verro|ci sono|ci saro|volentieri|benissimo|assolutamente)\b/.test(t.replace(/\bnon (vengo|verro|confermo|ci sono|ci saro)\b/g, ""));
+  const t = String(text).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim();
+  if (!t) return null;
+  if (/^(e )?(come|perche) no$/.test(t)) return "si";
+  const words = t.split(" ");
+  if (words.length > 7 || !words.every((w) => YES_WORDS.test(w) || NO_WORDS.test(w) || FILLER.test(w))) return null;
+  const negated = /\bnon (posso|vengo|verro|confermo|riesco|ci sono|ci saro)\b/;
+  const no = negated.test(t) || words.some((w) => NO_WORDS.test(w));
+  const rest = t.replace(new RegExp(negated.source, "g"), "");
+  const yes = rest.split(" ").some((w) => YES_WORDS.test(w)) || /\bci (sono|saro)\b/.test(rest);
   return yes === no ? null : yes ? "si" : "no";
 }
 

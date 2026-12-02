@@ -198,7 +198,7 @@ Il **PC proiettato** mostra la vista ASL, il **telefono** è quello di Maria, i 
 **Come funziona**
 
 - **Tempo reale:** il server tiene lo stato dei tavoli e lo invia via WebSocket all'app e al palco. Quando qualcuno prenota, la sedia si riempie per tutti.
-- **L'IA non decide da sola:** le prenotazioni le fa sempre il server. Nella telefonata i sì e i no netti sono riconosciuti da regole nel server; l'IA interpreta solo domande e frasi più lunghe. Nelle proposte di eventi prepara la bozza e dà un primo parere, poi decide una persona.
+- **L'IA non decide da sola:** le prenotazioni le fa sempre il server. Nella telefonata i sì, i no e i tasti 1 e 2 sono riconosciuti da regole nel server, senza IA. Nelle proposte di eventi prepara la bozza e dà un primo parere, poi decide una persona.
 - **Chiamata veloce:** le frasi della telefonata sono generate prima di chiamare.
 - **Appuntamenti ASL:** richiesta, conferma con orario e ambulatorio, email. Senza un server di posta configurato, l'email finisce nella casella dimostrativa.
 - **Tavolo e illustrazioni** sono disegnati in SwiftUI, senza immagini esterne.

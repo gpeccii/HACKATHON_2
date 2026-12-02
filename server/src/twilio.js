@@ -1,6 +1,6 @@
 // "Tavola ti chiama": telefonata vera con riconoscimento vocale (Twilio) + IA + voce (ElevenLabs o Twilio).
 // Più SMS con il biglietto e chatbot WhatsApp (sandbox Twilio).
-import { understandVoice, quickConfirm, chat, proposalChat, reviewProposal, COMMUNITY_KINDS, yesNo, isComplete, summary } from "./ai.js";
+import { quickConfirm, chat, proposalChat, reviewProposal, COMMUNITY_KINDS, yesNo, isComplete, summary } from "./ai.js";
 import { synthesize } from "./tts.js";
 
 // Riconoscimento vocale robusto: modello per telefonate, parole attese, e il rumore non interrompe la voce.
@@ -50,7 +50,7 @@ export function createTwilio(tavola, getPublicUrl) {
     if (!event) throw new Error("tavola non trovata");
     const callId = `c-${Date.now().toString(36)}`;
     const lines = script({ name, caller, event });
-    const state = { id: callId, to: mask(to), toRaw: to, name, eventId, status: "in partenza", said: null, silences: 0, misses: 0, lines };
+    const state = { id: callId, to: mask(to), toRaw: to, name, eventId, status: "in partenza", said: null, misses: 0, lines };
     tavola.calls[callId] = state;
     // Tutte le frasi sono pronte prima di chiamare: nessuna attesa mentre si parla.
     await Promise.all(Object.values(lines).map(synthesize));
@@ -78,8 +78,7 @@ export function createTwilio(tavola, getPublicUrl) {
       ask: `Ciao${comma}, sono Coperto, l'assistente automatico. Ti chiamo da parte di ${by || "un tuo familiare"}: ti ha segnato per ${spokenEvent(event)}, ${when}, ${event.place}. Confermi che vieni? Dimmi sì o no.`,
       yes: `Grazie${comma}, ti ho mandato un SMS di riepilogo. Ciao!`,
       no: `Va bene${comma}, nessun problema. Ciao!`,
-      unclear: "Scusa, non ho sentito. Dì sì o premi 1. Dì no o premi 2.",
-      silence: who ? `${who}, ci sei? Dì sì o premi 1. Dì no o premi 2.` : "Ci sei? Dì sì o premi 1. Dì no o premi 2.",
+      remind: "Dì sì o premi 1. Dì no o premi 2.",
       later: "Va bene, ci sentiamo un'altra volta. Ciao!",
       stop: "Va bene, non ti chiamo più. Ciao!",
     };
@@ -95,10 +94,10 @@ export function createTwilio(tavola, getPublicUrl) {
     return gather(c, `<Pause length="1"/>${await speak(c.lines.ask)}`);
   }
 
-  // Ascolta; anche il silenzio torna al server (actionOnEmptyResult) per chiedere "ci sei?".
-  function gather(c, prompt) {
+  // La frase sta FUORI dall'ascolto: voci e rumori non possono interromperla. Poi si attende sì, no o un tasto.
+  function gather(c, prompt = "") {
     const action = esc(`${getPublicUrl()}/twilio/voice/answer?call=${c.id}`);
-    return `<Response><Gather ${LISTEN_CONFIRM} timeout="4" action="${action}">${prompt}</Gather></Response>`;
+    return `<Response>${prompt}<Gather ${LISTEN_CONFIRM} timeout="5" action="${action}"></Gather></Response>`;
   }
 
   const hangUp = async (text) => `<Response>${await speak(text)}<Hangup/></Response>`;
@@ -112,24 +111,14 @@ export function createTwilio(tavola, getPublicUrl) {
     const key = digits === "1" ? "sì" : digits === "2" ? "no" : null;
     const said = (key ?? form.get("SpeechResult") ?? "").trim();
 
-    // Silenzio: si richiede al massimo due volte, poi un saluto gentile.
-    if (!said) {
-      c.silences += 1;
-      tavola.log("voce", "🤫 silenzio", { callId: c.id });
-      if (c.silences > 2) {
-        c.status = "da richiamare";
-        tavola.changed();
-        return hangUp(c.lines.later);
-      }
-      return gather(c, await speak(c.lines.silence));
+    if (said) {
+      c.said = said;
+      tavola.log("voce", `🗣️ «${said}»`, { callId: c.id });
+      tavola.changed();
     }
-    c.said = said;
-    c.silences = 0;
-    tavola.log("voce", `🗣️ «${said}»`, { callId: c.id });
-    tavola.changed();
 
     // Revoca del consenso, in qualsiasi momento della chiamata.
-    if (/non (mi )?chiam|non voglio (essere|più)|cancellat|stop/i.test(said)) {
+    if (/non (mi |ci )?chiam(are|atemi|armi|ate)|non voglio (più )?(essere chiamat|chiamate)/i.test(said)) {
       doNotCall.add(normalize(c.toRaw));
       c.status = "non chiamare più";
       tavola.log("consenso", `🚫 ${c.name || c.to} ha chiesto di non essere più chiamata: aggiunta all'elenco di esclusione`, { callId: c.id });
@@ -137,17 +126,13 @@ export function createTwilio(tavola, getPublicUrl) {
       return hangUp(c.lines.stop);
     }
 
-    // Sì e no netti si capiscono subito; l'IA serve solo per le altre frasi.
-    const quick = quickConfirm(said);
-    const confidence = Number(form.get("Confidence") ?? 1);
-    if (!quick && confidence < 0.35 && said.split(" ").length < 3) return gather(c, await speak(c.lines.unclear));
-    const r = quick ? { intent: quick, companions: 0, companionNames: [] } : await understandVoice(said, event);
+    // Contano solo un sì, un no o un tasto. Rumori, voci e altre frasi non fanno nulla: si continua ad ascoltare.
+    const answer = key ? (digits === "1" ? "si" : "no") : quickConfirm(said);
 
-    if (r.intent === "si") {
-      const names = r.companionNames.length ? r.companionNames : Array.from({ length: Math.max(0, r.companions) }, (_, i) => `Accompagnatore ${i + 1}`);
+    if (answer === "si") {
       let booking;
       try {
-        booking = tavola.book(c.eventId, { who: c.name || "Chi ha risposto al telefono", companions: names, via: "telefono", phone: c.toRaw });
+        booking = tavola.book(c.eventId, { who: c.name || "Chi ha risposto al telefono", companions: [], via: "telefono", phone: c.toRaw });
       } catch (err) {
         c.status = "posti finiti";
         tavola.changed();
@@ -158,19 +143,19 @@ export function createTwilio(tavola, getPublicUrl) {
       sendTicket(c.toRaw, event, booking).catch((err) => tavola.log("sms", `SMS non inviato: ${err.message}`));
       return hangUp(c.lines.yes);
     }
-    if (r.intent === "no" || r.intent === "altro_giorno") {
+    if (answer === "no") {
       c.status = "non questa volta";
       tavola.changed();
       return hangUp(c.lines.no);
     }
     c.misses += 1;
-    if (c.misses >= 3) {
+    if (c.misses >= 12) {
       c.status = "da richiamare";
       tavola.changed();
       return hangUp(c.lines.later);
     }
-    // Domanda: risponde con i dati veri e richiede il sì o no.
-    return gather(c, await speak(r.intent === "domanda" ? `${r.reply} Vieni? Sì o no?` : c.lines.unclear));
+    // Ogni tre ascolti a vuoto ricorda come rispondere; altrimenti resta in ascolto in silenzio.
+    return gather(c, c.misses % 3 === 0 ? await speak(c.lines.remind) : "");
   }
 
   function onStatus(url, form) {
