@@ -219,7 +219,7 @@ final class TavolaStore {
     /// "Coperto ti chiama": telefona a un familiare che ha dato il suo consenso.
     func requestCall(to number: String, name: String, event: TableEvent, consent: Bool) async -> Bool {
         lastError = nil
-        return await post("/api/call", ["to": number, "name": name, "eventId": event.id, "consent": consent], as: CallResult.self) != nil
+        return await post("/api/call", ["to": number, "name": name, "from": Account.firstName, "eventId": event.id, "consent": consent], as: CallResult.self) != nil
     }
 
     // MARK: - Chat per proporre un evento

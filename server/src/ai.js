@@ -50,7 +50,7 @@ const VOICE_SCHEMA = {
 /** Interpreta ciò che la persona ha detto al telefono. */
 export async function understandVoice(said, event) {
   const details = `Titolo: ${event.title}${event.prevention ? ` (${event.label})` : ""}. Quando: ${new Date(event.date).toLocaleString("it-IT", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" })}. Dove: ${event.place}. Organizza: ${event.host}. Dopo: ${event.breakfast ?? "niente"}. Note: ${event.note ?? ""}. Posti liberi: ${event.seats - event.taken}.`;
-  const res = await ask([{ role: "user", content: `Sei al telefono con una persona anziana e le hai proposto un posto a questa tavola. ${details}\nLa persona ha detto: "${said}".\nCapisci se accetta (si), rifiuta (no), chiede informazioni (domanda) o non è chiaro (non_capito); se porta qualcuno, quanti e come si chiamano.\nIn "reply" scrivi cosa dire ad alta voce: italiano parlato, caldo, dando del Lei, massimo due frasi brevi, senza elenchi né simboli. Se è una domanda, rispondi usando solo i dati qui sopra.` }], VOICE_SCHEMA, 500, VOICE_MODEL);
+  const res = await ask([{ role: "user", content: `Sei al telefono con una persona che un familiare ha segnato a questo evento, e le hai chiesto se conferma. ${details}\nLa persona ha detto: "${said}".\nCapisci se accetta (si), rifiuta (no), chiede informazioni (domanda) o non è chiaro (non_capito); se porta qualcuno, quanti e come si chiamano.\nIn "reply" scrivi cosa dire ad alta voce: italiano parlato, caldo, dando del tu, massimo una frase breve, senza elenchi né simboli. Se è una domanda, rispondi usando solo i dati qui sopra.` }], VOICE_SCHEMA, 500, VOICE_MODEL);
   if (res) return res;
   // Riserva senza IA: parole chiave.
   const t = said.toLowerCase();
@@ -127,6 +127,19 @@ export function yesNo(text) {
   if (/^(no|no no|non (lo |la )?mandare|non ancora|aspetta)\b/.test(t)) return "no";
   if (/(^| )(si|certo|va bene|ok|okay|d'accordo|daccordo|esatto|perfetto|confermo|mandala|mandalo|invia|inviala|benissimo)( |$)/.test(t)) return "si";
   return null;
+}
+
+/** Sì o no alla telefonata di conferma, senza passare dall'IA. null = non è una risposta netta. */
+export function quickConfirm(text) {
+  const t = String(text).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim();
+  if (/^(come no|perche no|e come no)$/.test(t)) return "si";
+  // "Sì, pronto?" o "sì, dimmi" sono saluti, non una conferma.
+  if (!t || /\b(pronto|dimmi|mi dica|chi e|chi parla|chi sei)\b/.test(t)) return null;
+  // Domande, accompagnatori e frasi lunghe: serve capirle bene.
+  if (text.includes("?") || /\b(con|porto|insieme|ma|pero|forse|magari|quando|dove|che ora|quanto|devo)\b/.test(t) || t.split(" ").length > 8) return null;
+  const no = /\b(no|nono|non (posso|vengo|verro|confermo|riesco|ci sono|ci saro|mi interessa|voglio|me la sento)|impossibile|annulla)\b/.test(t);
+  const yes = /\b(si|sisi|certo|certamente|sicuro|va bene|ok|okay|d'accordo|daccordo|esatto|perfetto|confermo|confermato|vengo|verro|ci sono|ci saro|volentieri|benissimo|assolutamente)\b/.test(t.replace(/\bnon (vengo|verro|confermo|ci sono|ci saro)\b/g, ""));
+  return yes === no ? null : yes ? "si" : "no";
 }
 
 export async function proposalChat(history, { voice = false, draft = null } = {}) {

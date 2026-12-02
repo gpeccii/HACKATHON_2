@@ -1,10 +1,11 @@
 import SwiftUI
 
-/// Il tavolo visto dall'alto: persone sedute, sedie libere e il tuo posto in evidenza.
+/// Il tavolo visto dall'alto: persone sedute, sedie libere, il tuo posto e quello di chi viene con te.
+/// Nell'app i nomi degli accompagnatori compaiono solo a chi ha prenotato.
 struct RoundTableView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let event: TableEvent
-    let isBooked: Bool
+    let booking: Booking?
 
     /// Il disegno è su una tela di 900 punti, poi ridotto.
     private static let canvas = 900.0
@@ -17,6 +18,9 @@ struct RoundTableView: View {
         let places = max(1, event.seats)
         let filled = min(places, event.taken)
         let step = 360 / Double(places)
+        let companions = booking?.companions ?? []
+        // Chi ha prenotato e i suoi accompagnatori occupano gli ultimi posti, uno accanto all'altro.
+        let mySeat = booking == nil ? nil : max(0, filled - 1 - companions.count)
         ZStack {
             ForEach(0..<places, id: \.self) { index in
                 ChairView()
@@ -25,21 +29,18 @@ struct RoundTableView: View {
             }
             TableTopView()
             ForEach(0..<filled, id: \.self) { index in
-                let isMine = isBooked && index == filled - 1
-                SeatedPersonView(look: isMine ? .me : .guest(event.firstLook + index))
+                SeatedPersonView(look: index == mySeat ? .me : .guest(event.firstLook + index))
                     .offset(y: -315)
                     .rotationEffect(.degrees(Double(index) * step))
                     .transition(.opacity)
             }
-            if isBooked {
-                let angle = Double(filled - 1) * step * .pi / 180
-                Text("Tu")
-                    .font(.system(size: 38, weight: .bold))
-                    .foregroundStyle(.white)
-                    .frame(width: 84, height: 52)
-                    .background(Theme.accent, in: .capsule)
-                    .overlay { Capsule().strokeBorder(.white, lineWidth: 4) }
-                    .offset(x: sin(angle) * 400, y: -cos(angle) * 400)
+            if let mySeat {
+                SeatNameTag(name: String(localized: "Tu"), isMe: true)
+                    .offset(tagOffset(seat: mySeat, step: step))
+                ForEach(companions.indices, id: \.self) { index in
+                    SeatNameTag(name: companions[index], isMe: false)
+                        .offset(companionOffset(seat: mySeat + 1 + index, step: step, name: companions[index]))
+                }
             }
         }
         .frame(width: Self.canvas, height: Self.canvas)
@@ -48,8 +49,31 @@ struct RoundTableView: View {
         .frame(maxWidth: .infinity)
         .animation(reduceMotion ? nil : .spring, value: event.taken)
         .accessibilityElement()
-        .accessibilityLabel(Text(isBooked
-            ? "Tavolo: \(event.taken) posti occupati su \(event.seats), uno è il tuo"
-            : "Tavolo: \(event.taken) posti occupati su \(event.seats)"))
+        .accessibilityLabel(Text(summary(companions: companions)))
+    }
+
+    private func tagOffset(seat: Int, step: Double) -> CGSize {
+        let angle = Double(seat) * step * .pi / 180
+        return CGSize(width: sin(angle) * 400, height: -cos(angle) * 400)
+    }
+
+    /// Il nome di un accompagnatore si sposta dal lato opposto al tuo, così non copre la persona,
+    /// e resta dentro lo schermo anche se è lungo.
+    private func companionOffset(seat: Int, step: Double, name: String) -> CGSize {
+        let base = tagOffset(seat: seat, step: step)
+        let halfWidth = Double(min(name.count, 11)) * 10.5 + 18
+        let limit = 505 - halfWidth
+        let angle = Double(seat) * step * .pi / 180
+        return CGSize(width: min(limit, max(-limit, base.width)), height: base.height + sin(angle) * 84)
+    }
+
+    private func summary(companions: [String]) -> LocalizedStringResource {
+        if booking == nil {
+            "Tavolo: \(event.taken) posti occupati su \(event.seats)"
+        } else if companions.isEmpty {
+            "Tavolo: \(event.taken) posti occupati su \(event.seats), uno è il tuo"
+        } else {
+            "Tavolo: \(event.taken) posti occupati su \(event.seats), tu e \(companions.formatted()) siete vicini"
+        }
     }
 }

@@ -23,8 +23,10 @@ struct NextSeatCard: View {
                     Text(booking.slot ?? event.date, format: .dateTime.weekday(.wide).day().month(.abbreviated).hour().minute())
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
-                    Text(booking.code)
-                        .font(.subheadline.monospaced().bold())
+                    if event.kind.isPrevention {
+                        Text(booking.code)
+                            .font(.subheadline.monospaced().bold())
+                    }
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")

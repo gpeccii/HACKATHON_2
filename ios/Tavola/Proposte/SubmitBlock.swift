@@ -13,7 +13,7 @@ struct SubmitBlock: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             Button(action: onSubmit) {
-                BigButtonLabel(title: isSending ? "Invio…" : "Invia alla Casa di Comunità", systemImage: "paperplane.fill")
+                BigButtonLabel(title: isSending ? "Invio…" : "Invia", systemImage: "paperplane.fill")
             }
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)

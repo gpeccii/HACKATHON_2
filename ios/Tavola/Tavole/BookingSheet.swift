@@ -6,6 +6,7 @@ struct BookingSheet: View {
     @Environment(TavolaStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let eventID: String
+    let onBooked: () -> Void
     @State private var hasDocument = false
     @State private var emailConsent = false
     @State private var bringsFriend = false
@@ -128,7 +129,10 @@ struct BookingSheet: View {
                                       email: event.kind.isPrevention ? Account.email : nil,
                                       emailConsent: emailConsent)
             isSending = false
-            if ok { dismiss() }
+            if ok {
+                onBooked()
+                dismiss()
+            }
         }
     }
 

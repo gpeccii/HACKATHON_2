@@ -1,4 +1,5 @@
-/// L'account di chi usa l'app. Per la demo è un profilo di prova con un indirizzo inesistente.
+/// L'account di chi usa l'app. Per la demo è il profilo di Alessio, con un indirizzo inesistente.
 enum Account {
-    static let email = "maria.prova@example.com"
+    static let firstName = "Alessio"
+    static let email = "alessio.prova@example.com"
 }

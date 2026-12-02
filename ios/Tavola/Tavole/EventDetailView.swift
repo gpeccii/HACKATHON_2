@@ -10,6 +10,9 @@ struct EventDetailView: View {
     @State private var isScrolled = false
     @State private var isBooking = false
     @State private var isCalling = false
+    @State private var justBooked = false
+    @State private var isOfferingCalendar = false
+    @State private var isAddingToCalendar = false
 
     var body: some View {
         NavigationStack {
@@ -30,7 +33,7 @@ struct EventDetailView: View {
                         .background { EventBackdrop(kind: event.kind) }
                         .clipShape(.rect(cornerRadius: Theme.cornerRadius))
 
-                        RoundTableView(event: event, isBooked: booking != nil)
+                        RoundTableView(event: event, booking: booking)
                         Text(event.isFull ? "Tavola completa" : "\(event.taken) a tavola · \(event.freeSeats == 1 ? "1 posto libero" : "\(event.freeSeats) posti liberi")")
                             .font(.title3.bold())
                             .frame(maxWidth: .infinity)
@@ -97,8 +100,18 @@ struct EventDetailView: View {
                     .animation(reduceMotion ? nil : .snappy, value: isScrolled)
                 }
             }
-            .sheet(isPresented: $isBooking) {
-                BookingSheet(eventID: eventID)
+            .sheet(isPresented: $isBooking, onDismiss: offerCalendar) {
+                BookingSheet(eventID: eventID, onBooked: noteBooking)
+            }
+            .background {
+                CalendarPrompt(isPresented: $isOfferingCalendar, onAdd: addToCalendar)
+                    .accessibilityHidden(true)
+            }
+            .sheet(isPresented: $isAddingToCalendar) {
+                if let event = store.event(eventID) {
+                    CalendarEventEditor(event: event)
+                        .ignoresSafeArea()
+                }
             }
             .sheet(isPresented: $isCalling) {
                 CallSheet(eventID: eventID)
@@ -108,6 +121,21 @@ struct EventDetailView: View {
 
     private func startBooking() {
         isBooking = true
+    }
+
+    private func noteBooking() {
+        justBooked = true
+    }
+
+    /// Solo per gli eventi liberi: per la prevenzione l'orario lo assegna la ASL.
+    private func offerCalendar() {
+        guard justBooked, let event = store.event(eventID) else { return }
+        justBooked = false
+        isOfferingCalendar = !event.kind.isPrevention
+    }
+
+    private func addToCalendar() {
+        isAddingToCalendar = true
     }
 
     private func startCall() {

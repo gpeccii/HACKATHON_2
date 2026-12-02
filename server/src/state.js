@@ -172,7 +172,8 @@ export class Tavola extends EventEmitter {
       neighborhoods: this.neighborhoods,
       goal: this.goal,
       feed: this.feed.slice(0, 15),
-      calls: Object.values(this.calls).slice(-5),
+      // Il numero completo e le frasi della telefonata restano sul server.
+      calls: Object.values(this.calls).slice(-5).map(({ toRaw, lines, sid, ...rest }) => rest),
       proposals: this.proposals.slice(0, 30).map(({ phone, ...rest }) => rest),
     };
   }

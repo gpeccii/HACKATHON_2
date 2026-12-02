@@ -96,7 +96,7 @@ const routes = {
   "POST /api/proposals": (b) => submitProposal(b),
   "POST /api/proposals/decide": (b) => tavola.decide(String(b.id), !!b.approve, String(b.note ?? "").slice(0, 200)),
   // Il numero si usa solo se lo manda chi avvia la chiamata, oppure CALL_TO dal file .env.
-  "POST /api/call": (b) => twilio.call({ to: b.to || process.env.CALL_TO, name: b.name ?? "", eventId: b.eventId ?? "mammo-sp", consent: b.consent === true }),
+  "POST /api/call": (b) => twilio.call({ to: b.to || process.env.CALL_TO, name: b.name ?? "", from: b.from ?? "", eventId: b.eventId ?? "mammo-sp", consent: b.consent === true }),
 };
 
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".png": "image/png" };
