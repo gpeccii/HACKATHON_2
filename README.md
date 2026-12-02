@@ -183,7 +183,33 @@ Il **PC proiettato** mostra la vista ASL, il **telefono** è quello di Maria, i 
 
 ## 🛠️ Tecnologia
 
-> _Sezione a cura di Antonio._
+| Parte | Tecnologie |
+|---|---|
+| **App iPhone e iPad** | Swift 6, SwiftUI, Observation, iOS 27. Nessuna libreria esterna |
+| **Framework Apple** | MapKit e Core Location (mappa e posizione, solo su richiesta), EventKit (calendario), UserNotifications (promemoria), Core Image (codice QR) |
+| **Server** | Node.js con JavaScript (moduli ES), server HTTP nativo, WebSocket con `ws`, email con `nodemailer` |
+| **Pagine web** | HTML, CSS e JavaScript senza framework: palco, pagina ASL, moderazione, casella di posta dimostrativa |
+| **Telefonate e SMS** | API Twilio: chiamata, riconoscimento vocale, tasti 1 e 2, SMS |
+| **Voce** | ElevenLabs; in mancanza, la voce italiana di Twilio |
+| **Intelligenza artificiale** | API OpenAI con risposte strutturate (JSON Schema). Il modello si imposta in `.env` |
+| **Chatbot** | Telegram e WhatsApp, predisposti nel codice e facoltativi |
+| **Indirizzo pubblico** | Cloudflare Tunnel, per far raggiungere il server da telefono e chiamate |
+
+**Come funziona**
+
+- **Tempo reale:** il server tiene lo stato dei tavoli e lo invia via WebSocket all'app e al palco. Quando qualcuno prenota, la sedia si riempie per tutti.
+- **L'IA non decide da sola:** le prenotazioni le fa sempre il server. Nella telefonata i sì e i no netti sono riconosciuti da regole nel server; l'IA interpreta solo domande e frasi più lunghe. Nelle proposte di eventi prepara la bozza e dà un primo parere, poi decide una persona.
+- **Chiamata veloce:** le frasi della telefonata sono generate prima di chiamare.
+- **Appuntamenti ASL:** richiesta, conferma con orario e ambulatorio, email. Senza un server di posta configurato, l'email finisce nella casella dimostrativa.
+- **Tavolo e illustrazioni** sono disegnati in SwiftUI, senza immagini esterne.
+- **Accessibilità:** testo dinamico, VoiceOver e Riduci movimento.
+
+**Dati e limiti del prototipo**
+
+- Eventi, sedi e persone sono sintetici; le statistiche citate vengono da fonti ufficiali.
+- Lo stato è in memoria: riavviando il server si azzera. Per un progetto pilota servono un database, l'accesso protetto alle pagine ASL e moderazione e il collegamento al CUP.
+- Le chiavi dei servizi stanno solo in `.env`, escluso dal repository; `.env.example` elenca quelle necessarie.
+- Librerie e servizi di terze parti restano soggetti alle rispettive licenze e condizioni d'uso.
 
 ---
 
