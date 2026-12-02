@@ -42,7 +42,7 @@ Tutti i dati di quartiere, gli eventi e le percentuali del Caffè nell'app sono 
 
 ## Regole rispettate
 
-Non diagnostico; nessun intervento su farmaci o cure; dati sintetici; non commerciale; nessun marchio (le associazioni di donatori non sono nominate).
+Non diagnostico; nessun intervento su farmaci o cure; dati sintetici; nessun fine commerciale; nessun marchio (le associazioni di donatori non sono nominate).
 
 ## Come si avvia
 
@@ -60,4 +60,4 @@ Foto: Unsplash, con la Unsplash License (uso libero, attribuzione non obbligator
 
 ## Licenza
 
-PolyForm Noncommercial 1.0.0: uso, copia e modifica consentiti solo per scopi non commerciali. Testo: https://polyformproject.org/licenses/noncommercial/1.0.0/
+MIT: vedi il file [LICENSE](LICENSE).
