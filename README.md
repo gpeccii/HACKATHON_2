@@ -198,7 +198,7 @@ Il **PC proiettato** mostra la vista ASL, il **telefono** è quello di Maria, i 
 
 ## 📜 Licenze
 
-- **Codice sorgente:** [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/)
+- **Codice sorgente:** [Licenza MIT](LICENSE)
 - **Documentazione, testi, grafiche e video:** [Creative Commons Attribuzione - Non commerciale 4.0 Internazionale (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/deed.it)
 
 I componenti di terze parti restano soggetti alle proprie licenze.
