@@ -14,7 +14,7 @@ Progetto realizzato per **Long Life Hack · Hackathon 2** (2 dicembre, Roma).
 
 | | |
 |---|---|
-| **Team** | **Brufen Force** · _Nome Cognome_ · _Nome Cognome_ · _Nome Cognome_ · _Nome Cognome_ |
+| **Team** | **Brufen Force** · Alessio Buonomo · Andrea Margiacchi · Antonio Ferone · Gianmarco Pecci |
 | **Challenge** | **02 · Cura Connessa** (principale) · 01 · Welfare & Comunità · 03 · Prevenzione (informazione) |
 | **Stato** | Prototipo dimostrativo con dati sintetici |
 
