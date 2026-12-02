@@ -9,10 +9,8 @@ struct InterestsSummary: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Cosa ricordiamo")
                 .font(.headline)
-            HStack(spacing: 8) {
-                ForEach(Array(top), id: \.key) { kind, _ in
-                    Chip(text: Text(kind.label), systemImage: kind.symbol, tint: Theme.accent)
-                }
+            ForEach(Array(top), id: \.key) { kind, _ in
+                Chip(text: Text(kind.label), systemImage: kind.symbol, tint: Theme.accent)
             }
         }
         .card()

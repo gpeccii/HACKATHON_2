@@ -7,7 +7,7 @@ struct PhoneAlternative: View {
     var body: some View {
         if let url = URL(string: "tel:\(number)") {
             Link(destination: url) {
-                Label("Preferisci parlare? Chiama Salute! e racconta la tua idea", systemImage: "phone.fill")
+                Label("Preferisci parlare? Chiama Coperto e racconta la tua idea", systemImage: "phone.fill")
                     .font(.headline)
                     .padding(.vertical, 8)
             }

@@ -7,25 +7,15 @@ struct TicketView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ZStack(alignment: .bottomLeading) {
-                Image(event.photo)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(height: 150)
-                    .frame(maxWidth: .infinity)
-                    .clipped()
-                    .accessibilityHidden(true)
-                LinearGradient(colors: [.clear, .black.opacity(0.75)], startPoint: .top, endPoint: .bottom)
-                HStack {
-                    Text(event.title)
-                        .font(.title2.bold())
-                        .foregroundStyle(.white)
-                    Spacer()
-                    Chip(text: booking.isPendingASL ? Text("In attesa della ASL") : Text(booking.role.label), systemImage: booking.isPendingASL ? "hourglass" : nil, onPhoto: true)
-                }
-                .padding(18)
+            VStack(alignment: .leading, spacing: 8) {
+                Chip(text: booking.isPendingASL ? Text("In attesa della ASL") : Text(booking.role.label), systemImage: booking.isPendingASL ? "hourglass" : nil, onPhoto: true)
+                Text(event.title)
+                    .font(.title2.bold())
+                    .foregroundStyle(.white)
             }
-            .frame(height: 150)
+            .padding(20)
+            .frame(maxWidth: .infinity, minHeight: 150, alignment: .bottomLeading)
+            .background { EventBackdrop(kind: event.kind, fadeStart: .top) }
 
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .top) {
@@ -47,13 +37,13 @@ struct TicketView: View {
 
             if booking.isPendingASL {
                 VStack(spacing: 10) {
-                    Image(systemName: "envelope.badge.clock.fill")
+                    Image(systemName: "envelope.badge.fill")
                         .font(.system(size: 44))
                         .foregroundStyle(Theme.accent)
                         .accessibilityHidden(true)
                     Text("Richiesta inviata alla ASL")
                         .font(.title3.bold())
-                    Text("Ti arriverà un'email con l'orario e l'ambulatorio. Te lo segnaliamo anche qui.")
+                    Text("Ti arriverà un'email con l'orario e l'ambulatorio. Qualche giorno prima la ASL ti telefona per chiederti conferma.")
                         .font(.body)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)

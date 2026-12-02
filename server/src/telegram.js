@@ -27,7 +27,7 @@ export function startTelegram(tavola) {
     const h = chats.get(id) ?? { history: [] };
     if (msg.text.startsWith("/start")) {
       chats.set(id, h);
-      return api("sendMessage", { chat_id: id, text: "Ciao! Sono Tavola 🍽️ Ti trovo un posto a tavola nel quartiere: screening con colazione, camminate, carte, cene. Chiedimi per esempio «cosa c'è domani?»" });
+      return api("sendMessage", { chat_id: id, text: "Ciao! Sono Coperto 🍽️ Ti trovo un posto a tavola nel quartiere: screening con colazione, camminate, carte, cene. Chiedimi per esempio «cosa c'è domani?»" });
     }
     h.history.push({ role: "user", content: msg.text });
     const r = await chat(h.history.slice(-8), tavola.events);

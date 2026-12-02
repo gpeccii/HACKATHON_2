@@ -9,7 +9,7 @@ struct PosterCarousel: View {
 
     var body: some View {
         ScrollView(.horizontal) {
-            LazyHStack(spacing: 14) {
+            HStack(spacing: 14) {
                 ForEach(events) { event in
                     Button { onSelect(event) } label: {
                         PosterCard(event: event, isBooked: store.booking(for: event) != nil, height: height)
@@ -21,6 +21,7 @@ struct PosterCarousel: View {
                     }
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
             .scrollTargetLayout()
         }
         .scrollTargetBehavior(.viewAligned)

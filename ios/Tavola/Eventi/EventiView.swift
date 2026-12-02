@@ -14,11 +14,15 @@ struct EventiView: View {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 14) {
                     ScreenHeader(title: "Eventi", subtitle: "Prevenzione della ASL e tavole del quartiere.")
-                    HStack(spacing: 8) {
-                        ForEach(EventFilter.allCases) { option in
-                            FilterCapsule(title: option.label, isOn: filter == option) { filter = option }
+                    ScrollView(.horizontal) {
+                        HStack(spacing: 8) {
+                            ForEach(EventFilter.allCases) { option in
+                                FilterCapsule(title: option.label, symbol: option.symbol, isOn: filter == option) { filter = option }
+                            }
                         }
                     }
+                    .scrollIndicators(.hidden)
+                    .scrollClipDisabled()
                     Picker("Visualizza", selection: $layout) {
                         Label("Elenco", systemImage: "list.bullet").tag(EventsLayout.list)
                         Label("Mappa", systemImage: "map").tag(EventsLayout.map)

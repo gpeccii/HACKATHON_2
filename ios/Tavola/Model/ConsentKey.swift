@@ -8,6 +8,7 @@ enum ConsentKey {
     static let showName = "consent.showName"
     static let interests = "consent.interests"
     static let notifications = "consent.notifications"
+    static let location = "consent.location"
     static let firstName = "profile.firstName"
 
     static func isGranted(_ key: String) -> Bool {

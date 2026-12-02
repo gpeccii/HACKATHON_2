@@ -16,7 +16,7 @@ export class Tavola extends EventEmitter {
     this.points = 40;
     this.donated = 0;
     this.neighborhoods = { "San Paolo": 4310, Garbatella: 4620, Ostiense: 3180, Testaccio: 3940 };
-    this.goal = { id: "mammografia", title: "San Paolo al 60% di mammografie", current: 54.2, target: 60, national: 58.4, reward: "Se ci arriviamo, la festa in piazza di giugno la offre il Municipio." };
+    this.goal = { id: "mammografia", title: "Insieme al 60% di mammografie", current: 54.2, target: 60, national: 58.4, reward: "Se ci arriviamo, la festa in piazza di giugno la offre il Municipio." };
     this.feed = [];
     this.calls = {};
     this.proposals = [];
@@ -71,7 +71,7 @@ export class Tavola extends EventEmitter {
     const p = {
       id: `p-${Date.now().toString(36)}`, by, via, phone,
       kind: draft.kind, title: draft.title, dateISO: draft.dateISO, place: draft.place,
-      seats: Math.max(2, Math.min(80, Number(draft.seats) || 8)), description: draft.description,
+      seats: Math.max(2, Math.min(12, Number(draft.seats) || 8)), description: draft.description,
       status: "in valutazione", review: null, createdAt: Date.now(),
     };
     this.proposals.unshift(p);

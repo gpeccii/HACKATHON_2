@@ -13,7 +13,9 @@ struct IdeaChips: View {
                 } label: {
                     Text(ideas[index])
                         .font(.headline)
+                        .multilineTextAlignment(.leading)
                         .padding(.horizontal, 18)
+                        .padding(.vertical, 8)
                         .frame(minHeight: 48)
                 }
                 .buttonStyle(.plain)

@@ -14,7 +14,7 @@ struct DraftField: View {
                 .accessibilityHidden(true)
             Text(label)
                 .font(.headline)
-                .frame(width: 70, alignment: .leading)
+                .frame(minWidth: 70, alignment: .leading)
             Text(value.isEmpty ? "da definire" : value)
                 .font(.body)
                 .foregroundStyle(value.isEmpty ? .secondary : .primary)

@@ -30,6 +30,22 @@ enum EventKind: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Cosa si fa insieme dopo l'esame, in due parole. Solo per la prevenzione.
+    var mealLabel: LocalizedStringResource? {
+        switch self {
+        case .screeningColon: "Caffè insieme dopo"
+        case .screeningMammella, .prelievo: "Colazione insieme dopo"
+        case .screeningCervice: "Pranzo insieme dopo"
+        case .vaccino: "Merenda insieme dopo"
+        case .donazione: "Ristoro insieme dopo"
+        case .cena, .pranzo, .camminata, .carte, .cucina: nil
+        }
+    }
+
+    var mealSymbol: String {
+        self == .screeningCervice ? "fork.knife" : "cup.and.saucer.fill"
+    }
+
     var symbol: String {
         switch self {
         case .screeningMammella, .screeningCervice: "cross.case.fill"

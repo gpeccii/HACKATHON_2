@@ -5,9 +5,9 @@ const MODEL = process.env.OPENAI_MODEL || "gpt-5.4-mini-2026-03-17";
 const VOICE_MODEL = process.env.OPENAI_VOICE_MODEL || MODEL;
 const EFFORT = process.env.OPENAI_REASONING_EFFORT || "";
 
-const RULES = `Sei Salute!, l'assistente del quartiere che organizza "un posto a tavola": appuntamenti di prevenzione con colazione dopo, e momenti di comunità.
+const RULES = `Sei Coperto, l'assistente del quartiere che organizza "un posto a tavola": appuntamenti di prevenzione con colazione dopo, e momenti di comunità.
 Parli italiano semplice e caldo, frasi brevi, come una vicina gentile. Non fai diagnosi, non dai consigli medici, non parli di farmaci o terapie, non interpreti esami: per questo rimandi al medico di famiglia.
-Per screening e vaccini serve la lettera d'invito della ASL; per i prelievi serve la richiesta del medico.`;
+Per gli screening basta prenotare: la ASL manda l'appuntamento via email e qualche giorno prima telefona per chiedere conferma. Per i vaccini serve l'invito della ASL; per i prelievi serve la richiesta del medico.`;
 
 async function ask(input, schema, maxTokens = 500, model = MODEL) {
   if (!process.env.OPENAI_API_KEY) return null;
@@ -49,7 +49,7 @@ const VOICE_SCHEMA = {
 
 /** Interpreta ciò che la persona ha detto al telefono. */
 export async function understandVoice(said, event) {
-  const details = `Titolo: ${event.title}. Quando: ${new Date(event.date).toLocaleString("it-IT", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" })}. Dove: ${event.place}. Organizza: ${event.host}. Dopo: ${event.breakfast ?? "niente"}. Note: ${event.note ?? ""}. Posti liberi: ${event.seats - event.taken}.`;
+  const details = `Titolo: ${event.title}${event.prevention ? ` (${event.label})` : ""}. Quando: ${new Date(event.date).toLocaleString("it-IT", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" })}. Dove: ${event.place}. Organizza: ${event.host}. Dopo: ${event.breakfast ?? "niente"}. Note: ${event.note ?? ""}. Posti liberi: ${event.seats - event.taken}.`;
   const res = await ask([{ role: "user", content: `Sei al telefono con una persona anziana e le hai proposto un posto a questa tavola. ${details}\nLa persona ha detto: "${said}".\nCapisci se accetta (si), rifiuta (no), chiede informazioni (domanda) o non è chiaro (non_capito); se porta qualcuno, quanti e come si chiamano.\nIn "reply" scrivi cosa dire ad alta voce: italiano parlato, caldo, dando del Lei, massimo due frasi brevi, senza elenchi né simboli. Se è una domanda, rispondi usando solo i dati qui sopra.` }], VOICE_SCHEMA, 500, VOICE_MODEL);
   if (res) return res;
   // Riserva senza IA: parole chiave.
@@ -81,7 +81,7 @@ const CHAT_SCHEMA = {
 
 /** Chatbot (Telegram, WhatsApp): risponde e, se la persona lo chiede chiaramente, propone una prenotazione. */
 export async function chat(history, events) {
-  const list = events.map((e) => `- id=${e.id} | ${e.title} | ${new Date(e.date).toLocaleString("it-IT", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })} | ${e.place} | posti liberi ${Math.max(0, e.seats - e.taken)}${e.requirement === "aslInvitation" ? " | serve invito ASL" : e.requirement === "doctorRequest" ? " | serve richiesta del medico" : ""}`).join("\n");
+  const list = events.map((e) => `- id=${e.id} | ${e.title}${e.prevention ? ` (${e.label})` : ""} | ${new Date(e.date).toLocaleString("it-IT", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })} | ${e.place} | posti liberi ${Math.max(0, e.seats - e.taken)}${e.requirement === "aslInvitation" ? " | serve invito ASL" : e.requirement === "doctorRequest" ? " | serve richiesta del medico" : ""}`).join("\n");
   const res = await ask([
     { role: "system", content: `Tavole disponibili:\n${list}\nSe la persona chiede di prenotare una tavola precisa, metti action.type="prenota" con l'id e quante persone porta. Altrimenti action.type="nessuna" e eventId="". Risposte brevi, massimo 4 righe.` },
     ...history,
@@ -133,7 +133,7 @@ export async function proposalChat(history, { voice = false, draft = null } = {}
   const now = new Date().toLocaleString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" });
   const res = await ask([
     { role: "system", content: `Oggi è ${now}. Aiuti un abitante del quartiere a proporre un evento di comunità aperto a tutti (cena, pranzo, camminata, carte, laboratorio di cucina). Deve essere VELOCISSIMO: tutto in 20-30 secondi.
-Ricava tutto quello che puoi dalla prima frase. Valori predefiniti se non detti: posti = 10; titolo e descrizione li inventi sempre tu (titolo simpatico, descrizione di una riga, "gratuito e aperto a tutti").
+Ricava tutto quello che puoi dalla prima frase. Valori predefiniti se non detti: posti = 10; mai più di 12 posti per evento (se ne chiedono di più, metti 12); titolo e descrizione li inventi sempre tu (titolo simpatico, descrizione di una riga, "gratuito e aperto a tutti").
 Fai AL MASSIMO UNA domanda in tutta la conversazione, e solo se manca davvero il giorno/ora o il luogo; se manca solo l'ora scegli tu: mattina = 10, pomeriggio = 16, sera = 20, nessuna indicazione = 16. Non chiedere mai conferme su valori che hai scelto tu.
 Il luogo deve essere pubblico o di un ente (circolo, parrocchia, centro anziani, parco, biblioteca): se dicono casa propria, proponi il circolo del quartiere e vai avanti senza chiedere.
 Gli eventi di prevenzione (screening, vaccini, prelievi, donazioni) li organizza solo la ASL: se li chiedono, dillo in una frase. Niente vendite, attività sanitarie, marchi.
@@ -141,6 +141,7 @@ Appena hai cosa, quando e dove: ready=true e reply = riepilogo brevissimo (massi
 ${voice ? "Stai parlando al telefono: frasi cortissime, dando del Lei." : "Chat: tono caldo, dai del tu, frasi cortissime."}${draft ? `\nBozza raccolta finora (non richiedere ciò che c'è già): ${JSON.stringify(draft)}` : ""}` },
     ...history,
   ], PROPOSE_SCHEMA, 800, voice ? VOICE_MODEL : MODEL);
+  if (res?.draft) res.draft.seats = Math.min(12, res.draft.seats);
   return res ?? { reply: "Raccontami cosa vorresti fare con i vicini: per esempio una partita a carte, una camminata o una cena.", draft: { kind: "nessuno", title: "", dateISO: "", place: "", seats: 0, description: "" }, ready: false };
 }
 

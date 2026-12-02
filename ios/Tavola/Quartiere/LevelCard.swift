@@ -8,7 +8,8 @@ struct LevelCard: View {
         let level = store.level
         HStack(spacing: 18) {
             ZStack {
-                Circle().stroke(Color(.systemGray5), lineWidth: 12)
+                Circle()
+                    .stroke(Color(.systemGray5), lineWidth: 12)
                 Circle()
                     .trim(from: 0, to: level.progress(store.points))
                     .stroke(Theme.accent.gradient, style: StrokeStyle(lineWidth: 12, lineCap: .round))
@@ -16,6 +17,7 @@ struct LevelCard: View {
                 Text("\(level.index + 1)")
                     .font(.system(size: 34, weight: .heavy, design: .rounded))
             }
+            .padding(6)
             .frame(width: 96, height: 96)
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {

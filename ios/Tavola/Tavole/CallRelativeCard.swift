@@ -6,10 +6,10 @@ struct CallRelativeCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("Salute! ti chiama", systemImage: "phone.arrow.up.right.fill")
+            Label { Text("Coperto ti chiama") } icon: { IconBadge(symbol: "phone.arrow.up.right.fill") }
                 .font(.menu(.title3))
                 .foregroundStyle(Theme.ink)
-            Text("Tua nonna non usa lo smartphone? Salute! le telefona (con il suo consenso), le racconta la tavola e prenota il posto a voce. Il biglietto arriva per SMS.")
+            Text("Tua nonna non usa lo smartphone? Coperto le telefona (con il suo consenso), le racconta la tavola e prenota il posto a voce. Il biglietto arriva per SMS.")
                 .font(.body)
                 .foregroundStyle(Theme.ink.opacity(0.75))
             Button(action: action) {

@@ -10,11 +10,7 @@ struct ConsentRow: View {
     var body: some View {
         Toggle(isOn: $isOn) {
             HStack(alignment: .top, spacing: 14) {
-                Image(systemName: symbol)
-                    .font(.title3)
-                    .foregroundStyle(Theme.accent)
-                    .frame(width: 30)
-                    .accessibilityHidden(true)
+                IconBadge(symbol: symbol)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title).font(.headline)
                     Text(detail).font(.subheadline).foregroundStyle(.secondary)

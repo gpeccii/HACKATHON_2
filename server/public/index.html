@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Salute! dal vivo</title>
+  <title>Coperto dal vivo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -69,15 +69,15 @@
 <body>
   <header>
     <div>
-      <div class="kicker">Un posto a tavola · San Paolo</div>
-      <h1>Salute! dal vivo</h1>
+      <div class="kicker">Un posto a tavola</div>
+      <h1>Coperto dal vivo</h1>
     </div>
     <div class="status" id="status"></div>
   </header>
 
   <main>
-    <section class="card call" aria-label="Salute ti chiama">
-      <h2>Salute! ti chiama</h2>
+    <section class="card call" aria-label="Coperto ti chiama">
+      <h2>Coperto ti chiama</h2>
       <p>Una telefonata vera, per chi non usa lo smartphone. Si risponde a voce.</p>
       <label for="name">Nome</label>
       <input id="name" value="Maria" autocomplete="off">
@@ -89,7 +89,7 @@
       <button class="big" id="call">📞 Chiama adesso</button>
       <ol class="steps" id="steps">
         <li data-step="squilla"><span>1</span>Squilla</li>
-        <li data-step="in linea"><span>2</span>Risponde, Tavola parla</li>
+        <li data-step="in linea"><span>2</span>Risponde, Coperto parla</li>
         <li data-step="voce"><span>3</span>Risponde a voce</li>
         <li data-step="prenotato"><span>4</span>Posto prenotato</li>
         <li data-step="sms"><span>5</span>Biglietto per SMS</li>
@@ -99,7 +99,7 @@
 
     <section class="stage" aria-label="La tavola">
       <div class="hero" id="hero"><img id="hero-img" alt=""><div><div class="kicker" style="color:#ffd9cf" id="hero-kind"></div><h2 id="hero-title"></h2></div></div>
-      <svg id="table" viewBox="0 0 520 520" role="img" aria-label="Tavolo rotondo con le sedie"></svg>
+      <svg id="table" viewBox="0 0 520 520" role="img" aria-label="Tavolo con le persone sedute e i posti liberi"></svg>
       <div class="count" id="count"></div>
     </section>
 
@@ -165,25 +165,57 @@
       });
     }
 
-    // Tavolo rotondo visto dall'alto: una sedia per posto (fino a 24), le nuove "esplodono".
+    // Tavolo visto dall'alto: una persona per posto occupato (fino a 24), le nuove "esplodono".
+    // Donne e uomini mescolati: figure decorative, non dicono chi è davvero seduto.
+    const HAIR = ["bun", "short", "long", "bald", "long", "bald", "bun", "short"];
+    const SHIRTS = ["#4f7cac", "#c98a3d", "#6b8f71", "#8a6aa8", "#3f8a8c", "#b5738a"];
+    const SKINS = ["#f1c7a5", "#e0ac85", "#c98f66", "#f1c7a5", "#8d5a3c"];
+    const DARKS = ["#3b2a20", "#6b4226", "#1f1a17", "#a3652f"];
+    const GRAYS = ["#dedad5", "#c4beb7"];
+
+    const ellipse = (x, y, w, h, fill) => `<ellipse cx="${x}" cy="${y}" rx="${w / 2}" ry="${h / 2}" fill="${fill}"/>`;
+    const bar = (x, y, w, h, r, fill, extra = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${extra}/>`;
+    const chair = () => bar(20, 42, 80, 104, 24, "#d9b48a") + bar(30, 54, 60, 76, 18, "#f3e6d3") + bar(14, 28, 92, 20, 10, "#8f5f38");
+
+    function person(i, isNew) {
+      const hair = HAIR[i % HAIR.length], elder = hair === "bun" || hair === "bald";
+      const hairColor = elder ? GRAYS[i % GRAYS.length] : DARKS[i % DARKS.length];
+      const skin = SKINS[i % SKINS.length], shirt = isNew ? "#c7331a" : SHIRTS[i % SHIRTS.length];
+      return bar(14, 80, 24, 66, 12, shirt, `transform="rotate(-9 26 113)"`) + bar(82, 80, 24, 66, 12, shirt, `transform="rotate(9 94 113)"`)
+        + ellipse(32, 148, 20, 20, skin) + ellipse(88, 148, 20, 20, skin)
+        + ellipse(60, 79, 100, 58, shirt)
+        + (hair === "long" ? ellipse(60, 68, 66, 64, hairColor) : "")
+        + (hair === "bun" ? ellipse(60, 48, 28, 28, hairColor) : "")
+        + ellipse(60, 83, 60, 15, skin) + ellipse(60, 108, 10, 12, skin) + ellipse(60, 81, 52, 55, skin)
+        + ellipse(60, 75, 54, 47, hairColor)
+        + (hair === "bald" ? ellipse(60, 82, 38, 44, skin) : "")
+        + (hair === "long" ? bar(59, 56, 2, 40, 1, "#ffffff", `opacity=".38"`) : "");
+    }
+
     function drawTable(ev) {
       const n = Math.min(ev.seats, 24);
       const filled = Math.round((ev.taken / ev.seats) * n);
       const prevFilled = lastTaken == null ? filled : Math.round((lastTaken / ev.seats) * n);
       lastTaken = ev.taken;
-      const cx = 260, cy = 260, R = 215;
-      let chairs = "";
+      const start = [...ev.id].reduce((sum, c) => sum + c.charCodeAt(0), 0);
+      const scale = Math.min(1, 16 / n);
+      const zoom = (254 / (244 + 130 * scale)).toFixed(3); // riempie sempre il riquadro
+      // Ogni figura è disegnata rivolta in basso; le mani (y = 158) restano appoggiate al tavolo.
+      const place = (i, r, shape) => `<g transform="rotate(${((i / n) * 360).toFixed(2)}) translate(0 ${-r}) scale(${scale.toFixed(3)}) translate(-60 -158)">${shape}</g>`;
+      let chairs = "", people = "";
       for (let i = 0; i < n; i++) {
-        const a = (i / n) * Math.PI * 2 - Math.PI / 2;
-        const x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R;
-        const isNew = i >= prevFilled && i < filled;
-        chairs += `<circle class="chair${isNew ? " new" : ""}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="19" fill="${i < filled ? (isNew ? "#c7331a" : "#ef7d66") : "#e5e5ea"}" stroke="#fff" stroke-width="4"/>`;
+        const taken = i < filled, isNew = taken && i >= prevFilled;
+        chairs += place(i, taken ? 244 : 222, chair());
+        if (taken) people += place(i, 237, `<g class="chair${isNew ? " new" : ""}">${person(start + i, isNew)}</g>`);
       }
       $("table").innerHTML = `
-        <circle cx="${cx}" cy="${cy}" r="170" fill="#f5f5f7"/>
-        <text x="${cx}" y="${cy + 10}" text-anchor="middle" font-size="96" font-weight="800" font-family="Inter, sans-serif" fill="#1d1d1f">${ev.taken}</text>
-        <text x="${cx}" y="${cy + 50}" text-anchor="middle" font-size="22" font-weight="600" font-family="Inter, sans-serif" fill="#5f5f66">a tavola</text>
-        ${chairs}`;
+        <g transform="translate(260 260) scale(${zoom})">
+          ${chairs}
+          <ellipse cy="14" rx="254" ry="252" fill="#000" opacity=".16"/>
+          <circle r="250" fill="#999ba1"/>
+          <circle r="243" fill="#916e47"/>
+          ${people}
+        </g>`;
     }
 
     function onFeed(item) {

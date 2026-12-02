@@ -11,6 +11,7 @@ struct BigButtonLabel: View {
                 Image(systemName: systemImage)
             }
             Text(title)
+                .multilineTextAlignment(.center)
         }
         .font(.title3.bold())
         .frame(maxWidth: .infinity, minHeight: Theme.controlHeight - 16)

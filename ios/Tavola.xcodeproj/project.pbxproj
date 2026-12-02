@@ -173,7 +173,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Salute!";
+				INFOPLIST_KEY_CFBundleDisplayName = Coperto;
 				TAVOLA_SERVER = "http://localhost:3100";
 				
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -204,7 +204,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Salute!";
+				INFOPLIST_KEY_CFBundleDisplayName = Coperto;
 				TAVOLA_SERVER = "http://localhost:3100";
 				
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

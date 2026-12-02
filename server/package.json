@@ -1,7 +1,7 @@
 {
   "name": "tavola-server",
   "version": "0.1.0",
-  "description": "Tavola · Un posto a tavola: server della demo (diretta, chiamate vocali, chatbot).",
+  "description": "Coperto · Un posto a tavola: server della demo (diretta, chiamate vocali, chatbot).",
   "type": "module",
   "scripts": {
     "start": "node --env-file-if-exists=../.env server.js"

@@ -15,7 +15,7 @@ struct StampCard: View {
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
             }
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 14)], spacing: 18) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 14, alignment: .top)], spacing: 18) {
                 ForEach(store.missions) { mission in
                     StampView(mission: mission)
                 }

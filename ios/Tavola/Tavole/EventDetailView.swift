@@ -4,7 +4,10 @@ import SwiftUI
 struct EventDetailView: View {
     @Environment(TavolaStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let eventID: String
+    /// Il pulsante è piccolo all'apertura e si ingrandisce quando si scende.
+    @State private var isScrolled = false
     @State private var isBooking = false
     @State private var isCalling = false
 
@@ -14,27 +17,21 @@ struct EventDetailView: View {
                 if let event = store.event(eventID) {
                     let booking = store.booking(for: event)
                     VStack(alignment: .leading, spacing: Theme.spacing) {
-                        ZStack(alignment: .bottomLeading) {
-                            Image(event.photo)
-                                .resizable()
-                                .scaledToFill()
-                                .frame(height: 260)
-                                .frame(maxWidth: .infinity)
-                                .clipped()
-                                .accessibilityHidden(true)
-                            LinearGradient(colors: [.clear, .black.opacity(0.7)], startPoint: .center, endPoint: .bottom)
-                            VStack(alignment: .leading, spacing: 6) {
-                                Chip(text: Text(event.kind.label), systemImage: event.kind.symbol, tint: event.kind.color, filled: true)
-                                Text(event.title)
-                                    .font(.menu(.largeTitle))
-                                    .foregroundStyle(.white)
-                            }
-                            .padding(20)
+                        VStack(alignment: .leading, spacing: 6) {
+                            Chip(text: Text(event.kind.label), systemImage: event.kind.symbol, onPhoto: true)
+                            Text(event.title)
+                                .font(.menu(.largeTitle))
+                                .lineHeight(.multiple(factor: 1))
+                                .foregroundStyle(.white)
+                            MealPointsRow(event: event, showsPoints: booking == nil && !event.isFull)
                         }
+                        .padding(20)
+                        .frame(maxWidth: .infinity, minHeight: 260, alignment: .bottomLeading)
+                        .background { EventBackdrop(kind: event.kind) }
                         .clipShape(.rect(cornerRadius: Theme.cornerRadius))
 
                         RoundTableView(event: event, isBooked: booking != nil)
-                        Text(event.isFull ? "Tavola completa" : "\(event.taken) a tavola · \(event.freeSeats) posti liberi")
+                        Text(event.isFull ? "Tavola completa" : "\(event.taken) a tavola · \(event.freeSeats == 1 ? "1 posto libero" : "\(event.freeSeats) posti liberi")")
                             .font(.title3.bold())
                             .frame(maxWidth: .infinity)
                             .contentTransition(.numericText())
@@ -51,7 +48,7 @@ struct EventDetailView: View {
                         .card()
 
                         if let requirement = event.requirement.label {
-                            Label { Text(requirement) } icon: { Image(systemName: "envelope.open.fill") }
+                            Label { Text(requirement) } icon: { IconBadge(symbol: "envelope.open.fill") }
                                 .font(.body.bold())
                                 .foregroundStyle(Theme.accent)
                                 .card()
@@ -73,6 +70,11 @@ struct EventDetailView: View {
                 }
             }
             .background(Theme.cream)
+            .onScrollGeometryChange(for: Bool.self) { geometry in
+                geometry.contentOffset.y + geometry.contentInsets.top > 80
+            } action: { _, scrolled in
+                isScrolled = scrolled
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Chiudi", action: close)
@@ -81,15 +83,18 @@ struct EventDetailView: View {
             .safeAreaInset(edge: .bottom) {
                 if let event = store.event(eventID), store.booking(for: event) == nil {
                     Button(action: startBooking) {
-                        BigButtonLabel(title: event.isFull ? "Completo" : (event.kind.isPrevention ? "Richiedi l'appuntamento" : "Prenota il mio posto"), systemImage: event.kind.isPrevention ? "envelope.fill" : "chair.fill")
+                        Label(event.isFull ? "Completo" : "Prenota il mio posto", systemImage: "chair.fill")
+                            .font(isScrolled ? .title3.bold() : .headline)
+                            .padding(.horizontal, 8)
+                            .frame(maxWidth: isScrolled ? .infinity : nil, minHeight: isScrolled ? 46 : 32)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.glassProminent)
                     .buttonBorderShape(.capsule)
-                    .controlSize(.extraLarge)
                     .tint(Theme.accent)
                     .disabled(event.isFull)
                     .padding(.horizontal)
                     .padding(.bottom, 8)
+                    .animation(reduceMotion ? nil : .snappy, value: isScrolled)
                 }
             }
             .sheet(isPresented: $isBooking) {

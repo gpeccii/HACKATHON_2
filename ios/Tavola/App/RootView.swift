@@ -2,13 +2,12 @@ import SwiftUI
 
 struct RootView: View {
     @Environment(TavolaStore.self) private var store
-    @State private var selectedTab = AppTab.oggi
-    @AppStorage("serverAddress") private var serverAddress = TavolaServer.defaultAddress
+    @State private var selectedTab = AppTab.home
     @AppStorage(ConsentKey.service) private var acceptedService = false
 
     var body: some View {
         TabView(selection: $selectedTab) {
-            Tab("Oggi", systemImage: "sun.max.fill", value: .oggi) {
+            Tab("Home", systemImage: "house.fill", value: .home) {
                 OggiView()
             }
             .badge(store.hasAnsweredToday ? 0 : 1)
@@ -25,8 +24,8 @@ struct RootView: View {
         .fullScreenCover(isPresented: .constant(!acceptedService)) {
             ConsentView()
         }
-        .task(id: serverAddress) {
-            await store.run(address: serverAddress)
+        .task {
+            await store.run(address: TavolaServer.defaultAddress)
         }
     }
 }

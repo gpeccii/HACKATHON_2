@@ -17,15 +17,7 @@ struct AgeChallengeCard: View {
                         Spacer()
                         Text("\(value)%").font(.title3.bold()).monospacedDigit()
                     }
-                    Capsule()
-                        .fill(Theme.line.opacity(0.5))
-                        .frame(height: 14)
-                        .overlay(alignment: .leading) {
-                            Capsule()
-                                .fill(group == winner ? Theme.accent : Theme.ink.opacity(0.35))
-                                .containerRelativeFrame(.horizontal) { width, _ in width * Double(value) / 100 }
-                        }
-                        .clipShape(.capsule)
+                    ProportionBar(value: Double(value) / 100, fill: AnyShapeStyle(group == winner ? Theme.accent : Theme.ink.opacity(0.35)))
                 }
                 .accessibilityElement(children: .combine)
             }

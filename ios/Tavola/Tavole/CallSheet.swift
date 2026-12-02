@@ -23,7 +23,7 @@ struct CallSheet: View {
                         .keyboardType(.phonePad)
                         .textContentType(.telephoneNumber)
                 } footer: {
-                    Text("Salute! dice subito di essere un assistente automatico. Si risponde a voce o con i tasti: 1 per sì, 2 per no. Se dice «non chiamatemi più», non la chiameremo più.")
+                    Text("Coperto dice subito di essere un assistente automatico. Si risponde a voce o con i tasti: 1 per sì, 2 per no. Se dice «non chiamatemi più», non la chiameremo più.")
                 }
                 Section {
                     Toggle(isOn: $hasConsent) {
@@ -48,13 +48,13 @@ struct CallSheet: View {
                 }
                 if !store.isOnline {
                     Section {
-                        Label("Serve il collegamento al server di Tavola.", systemImage: "wifi.slash")
+                        Label("Serve il collegamento al server di Coperto.", systemImage: "wifi.slash")
                     }
                 }
             }
             .scrollContentBackground(.hidden)
             .background(Theme.cream)
-            .navigationTitle("Salute! ti chiama")
+            .navigationTitle("Coperto ti chiama")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

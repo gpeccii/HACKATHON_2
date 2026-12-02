@@ -7,10 +7,10 @@ struct PrivacyView: View {
     @AppStorage(ConsentKey.ai) private var ai = false
     @AppStorage(ConsentKey.interests) private var interests = false
     @AppStorage(ConsentKey.showName) private var showName = false
+    @AppStorage(ConsentKey.location) private var usesLocation = false
     @AppStorage(ConsentKey.firstName) private var firstName = ""
     @AppStorage(ConsentKey.service) private var acceptedService = true
     @State private var notifications = Notifier.isAllowed
-    @AppStorage("serverAddress") private var serverAddress = TavolaServer.defaultAddress
 
     var body: some View {
         NavigationStack {
@@ -29,23 +29,12 @@ struct PrivacyView: View {
                             .padding(18)
                             .background(Theme.paper, in: .rect(cornerRadius: 20))
                     }
+                    ConsentRow(isOn: $usesLocation, symbol: "location.fill", title: "La mia posizione", detail: "Solo per mostrarti sulla mappa degli eventi. Non la salviamo e non la inviamo.")
                     ConsentRow(isOn: $notifications, symbol: "bell.badge.fill", title: "Notifiche", detail: "Promemoria, esito delle proposte, Caffè del Mattino.")
-                    Text("Telefonate: Salute! chiama solo chi ha dato il consenso a un familiare, si presenta sempre come assistente automatico e smette se la persona dice «non chiamatemi più».")
+                    Text("Telefonate: Coperto chiama solo chi ha dato il consenso a un familiare, si presenta sempre come assistente automatico e smette se la persona dice «non chiamatemi più».")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .padding(.top, 6)
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Server del quartiere")
-                            .font(.headline)
-                        TextField("Indirizzo del server", text: $serverAddress)
-                            .font(.body.monospaced())
-                            .keyboardType(.URL)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                            .padding(14)
-                            .background(Theme.paper, in: .rect(cornerRadius: 16))
-                    }
-                    .padding(.top, 6)
                     Button("Rivedi la schermata dei consensi", systemImage: "arrow.counterclockwise", action: reviewConsents)
                         .font(.headline)
                         .frame(minHeight: 48)

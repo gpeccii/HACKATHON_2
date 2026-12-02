@@ -7,9 +7,7 @@ struct EventRow: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            Image(event.photo)
-                .resizable()
-                .scaledToFill()
+            EventArtwork(kind: event.kind, isCompact: true)
                 .frame(width: 92, height: 92)
                 .clipShape(.rect(cornerRadius: 20))
                 .accessibilityHidden(true)
@@ -23,6 +21,11 @@ struct EventRow: View {
                 Text(event.date, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                if let meal = event.mealLabel {
+                    Label { Text(meal) } icon: { Image(systemName: event.kind.mealSymbol) }
+                        .font(.subheadline.bold())
+                        .foregroundStyle(Theme.accent)
+                }
                 if isBooked {
                     Label("Hai il posto", systemImage: "checkmark.circle.fill")
                         .font(.subheadline.bold())

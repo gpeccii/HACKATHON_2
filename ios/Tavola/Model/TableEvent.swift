@@ -22,14 +22,11 @@ struct TableEvent: Identifiable, Equatable {
     let latitude: Double
     let longitude: Double
 
+    /// Da quale aspetto partire: le persone di un evento sono le stesse in locandina e al tavolo.
+    var firstLook: Int { id.unicodeScalars.reduce(0) { $0 + Int($1.value) } }
     var freeSeats: Int { max(0, seats - taken) }
+    /// "Colazione insieme dopo", solo se l'evento la prevede davvero.
+    var mealLabel: LocalizedStringResource? { breakfast == nil ? nil : kind.mealLabel }
     var isFull: Bool { freeSeats == 0 }
     var coordinate: CLLocationCoordinate2D { CLLocationCoordinate2D(latitude: latitude, longitude: longitude) }
-
-    /// Nomi sintetici di chi è già seduto (solo per la demo, iniziali sulle facce).
-    var guests: [String] {
-        let pool = ["Lucia", "Franco", "Rita", "Marco", "Giulia", "Pino", "Elena", "Sara", "Tommaso", "Anna", "Bruno", "Carla"]
-        let offset = id.unicodeScalars.reduce(0) { $0 + Int($1.value) } % pool.count
-        return (0..<min(taken, 5)).map { pool[($0 + offset) % pool.count] }
-    }
 }

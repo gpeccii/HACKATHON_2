@@ -9,9 +9,7 @@ struct NextSeatCard: View {
     var body: some View {
         Button(action: onOpen) {
             HStack(spacing: 16) {
-                Image(event.photo)
-                    .resizable()
-                    .scaledToFill()
+                EventArtwork(kind: event.kind, isCompact: true)
                     .frame(width: 84, height: 84)
                     .clipShape(.rect(cornerRadius: 20))
                     .accessibilityHidden(true)

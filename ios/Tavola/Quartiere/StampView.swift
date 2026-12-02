@@ -6,11 +6,16 @@ struct StampView: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            Image(systemName: mission.symbol)
-                .font(.title)
-                .foregroundStyle(mission.isDone ? .white : .secondary)
-                .frame(width: 76, height: 76)
-                .background(mission.isDone ? AnyShapeStyle(Theme.accent.gradient) : AnyShapeStyle(Color(.systemGray5)), in: .circle)
+            Image(systemName: "seal.fill")
+                .font(.system(size: 78))
+                .foregroundStyle(mission.isDone ? Theme.accent : Color.secondary.opacity(0.22))
+                .overlay {
+                    Image(systemName: mission.symbol)
+                        .symbolRenderingMode(.hierarchical)
+                        .font(.title.bold())
+                        .foregroundStyle(mission.isDone ? Color.white : Color.secondary)
+                }
+                .accessibilityHidden(true)
                 .overlay(alignment: .bottomTrailing) {
                     if mission.isDone {
                         Image(systemName: "checkmark.circle.fill")

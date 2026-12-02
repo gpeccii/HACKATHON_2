@@ -15,11 +15,9 @@ struct ConsentView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 VStack(alignment: .leading, spacing: 10) {
-                    Image(systemName: "cup.and.saucer.fill")
-                        .font(.system(size: 44))
-                        .foregroundStyle(Theme.accent)
+                    CupArt(hasHeart: true)
                         .accessibilityHidden(true)
-                    Text("Benvenuto in Salute!")
+                    Text("Benvenuto in Coperto")
                         .font(.largeTitle.bold())
                     Text("La prevenzione si fa a tavola. Prima di cominciare, scegli tu cosa ci autorizzi a fare. L'app funziona anche se dici di no a tutto quello che è facoltativo.")
                         .font(.title3)

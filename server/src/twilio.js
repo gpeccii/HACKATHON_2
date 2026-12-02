@@ -45,7 +45,7 @@ export function createTwilio(tavola, getPublicUrl) {
     const event = tavola.event(eventId);
     if (!event) throw new Error("tavola non trovata");
     const callId = `c-${Date.now().toString(36)}`;
-    const hello = `Pronto? Buongiorno${name ? ` ${name}` : ""}! Sono Salute, l'assistente automatico del quartiere San Paolo: è una chiamata automatica, e se preferisce non essere chiamata basta dirlo. Mi sente bene?`;
+    const hello = `Pronto? Buongiorno${name ? ` ${name}` : ""}! Sono Coperto, l'assistente automatico del quartiere: è una chiamata automatica, e se preferisce non essere chiamata basta dirlo. Mi sente bene?`;
     const state = { id: callId, to: mask(to), toRaw: to, name, eventId, status: "in partenza", said: null, phase: "hello", silences: 0, misses: 0, hello };
     tavola.calls[callId] = state;
     // Preparo subito saluto e invito, così la voce parte senza attese appena si risponde.
@@ -58,7 +58,7 @@ export function createTwilio(tavola, getPublicUrl) {
     });
     state.sid = res.sid;
     state.status = "squilla";
-    tavola.log("chiamata", `📞 Salute! chiama ${name || state.to}: ${event.title}`, { callId });
+    tavola.log("chiamata", `📞 Coperto chiama ${name || state.to}: ${event.title}`, { callId });
     tavola.changed();
     return { callId, status: state.status };
   }
@@ -160,7 +160,7 @@ export function createTwilio(tavola, getPublicUrl) {
       return `<Response>${await speak("Facciamo così: la richiama una persona del quartiere. Buona giornata!")}<Hangup/></Response>`;
     }
     // Domanda o risposta poco chiara: risponde con i dati veri, poi ripropone il posto.
-    const follow = r.intent === "domanda" ? `${r.reply} Allora, le tengo un posto? Sì o no?` : `Scusi, non ho capito bene. Le tengo un posto per ${event.title}? Mi dica sì, oppure no.`;
+    const follow = r.intent === "domanda" ? `${r.reply} Allora, le tengo un posto? Sì o no?` : `Scusi, non ho capito bene. Le tengo un posto per ${event.prevention ? event.label : event.title}? Mi dica sì, oppure no.`;
     return gather(c, await speak(follow));
   }
 
@@ -177,7 +177,7 @@ export function createTwilio(tavola, getPublicUrl) {
   async function sendTicket(to, event, booking) {
     if (!to) return;
     const when = new Date(event.date).toLocaleString("it-IT", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" });
-    const body = `Salute! · Un posto a tavola\n${event.title}\n${when}\n${event.place}\nCodice: ${booking.code}${event.breakfast ? `\nDopo: ${event.breakfast}` : ""}`;
+    const body = `Coperto · Un posto a tavola\n${event.title}${event.prevention ? ` (${event.label})` : ""}\n${when}\n${event.place}\nCodice: ${booking.code}${event.breakfast ? `\nDopo: ${event.breakfast}` : ""}`;
     await api("Messages.json", { To: to, From: from, Body: body });
     tavola.log("sms", `✉️ Biglietto inviato per SMS a ${mask(to)}`);
   }
@@ -203,7 +203,7 @@ export function createTwilio(tavola, getPublicUrl) {
 
   // ---------------- Chiamate in arrivo: "voglio proporre un evento" ----------------
   // Breve: chi chiama dice tutto in una frase. La trascrizione serve solo a preparare la proposta.
-  const INBOUND_HELLO = "Ciao, sono Salute, assistente automatico del quartiere. In una frase: cosa vuole organizzare, quando e dove?";
+  const INBOUND_HELLO = "Ciao, sono Coperto, assistente automatico del quartiere. In una frase: cosa vuole organizzare, quando e dove?";
   for (const phrase of [INBOUND_HELLO, "Ok, grazie! Ciao.", "C'è un po' di rumore, me lo ripete?", "Ci sei? Mi dica cosa, quando e dove.", "Va bene, grazie. Ciao!"]) synthesize(phrase);
   const voiceSessions = new Map(); // CallSid -> { history, draft, phone }
 
@@ -267,7 +267,7 @@ export function createTwilio(tavola, getPublicUrl) {
   tavola.on("confirmed", async (b, e) => {
     if (!enabled || !b.phone) return;
     const when = new Date(b.slot).toLocaleString("it-IT", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" });
-    await api("Messages.json", { To: b.phone, From: from, Body: `ASL · Appuntamento confermato: ${e.title}, ${when}, ${e.place} (${b.room}). Codice ${b.code}.` })
+    await api("Messages.json", { To: b.phone, From: from, Body: `ASL · Appuntamento confermato: ${e.title} (${e.label}), ${when}, ${e.place} (${b.room}). Codice ${b.code}.` })
       .then(() => tavola.log("sms", `✉️ Conferma ASL inviata per SMS a ${mask(b.phone)}`))
       .catch((err) => tavola.log("sms", `SMS non inviato: ${err.message}`));
   });
@@ -277,8 +277,8 @@ export function createTwilio(tavola, getPublicUrl) {
     const phone = tavola.proposals.find((x) => x.id === p.id)?.phone;
     if (!enabled || !phone) return;
     const body = p.status === "approvata"
-      ? `Salute! · La tua proposta «${p.title}» è stata approvata: ora è nell'app e chiunque può prenotare un posto. Grazie!`
-      : `Salute! · La tua proposta «${p.title}» per ora non è stata approvata.${p.note ? ` Nota: ${p.note}` : ""} Puoi proporne un'altra quando vuoi.`;
+      ? `Coperto · La tua proposta «${p.title}» è stata approvata: ora è nell'app e chiunque può prenotare un posto. Grazie!`
+      : `Coperto · La tua proposta «${p.title}» per ora non è stata approvata.${p.note ? ` Nota: ${p.note}` : ""} Puoi proporne un'altra quando vuoi.`;
     await api("Messages.json", { To: phone, From: from, Body: body }).catch((err) => tavola.log("sms", `SMS non inviato: ${err.message}`));
   });
 

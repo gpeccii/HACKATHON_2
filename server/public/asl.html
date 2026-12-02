@@ -28,7 +28,7 @@
 <body>
   <header><small>ASL · Servizio screening e vaccinazioni (demo)</small><h1>Richieste di appuntamento</h1></header>
   <main>
-    <p class="lead">Le richieste arrivano dall'app Salute! e dalle telefonate. Confermando, il sistema assegna orario e ambulatorio e invia l'email (o l'SMS) di conferma.</p>
+    <p class="lead">Le richieste arrivano dall'app Coperto e dalle telefonate. Confermando, il sistema assegna orario e ambulatorio e invia l'email (o l'SMS) di conferma. Qualche giorno prima la ASL telefona per chiedere conferma.</p>
     <div class="links"><a href="posta.html" target="_blank">Casella email dimostrativa ↗</a><a href="moderazione.html" target="_blank">Proposte dei cittadini ↗</a></div>
     <section id="list" aria-live="polite"><p class="empty">Nessuna richiesta per ora.</p></section>
   </main>
@@ -42,7 +42,7 @@
       if (!rows.length) { $("list").innerHTML = `<p class="empty">Nessuna richiesta per ora.</p>`; return; }
       $("list").innerHTML = `<table><thead><tr><th>Esame</th><th>Richiesto per</th><th>Contatto</th><th>Stato</th><th></th></tr></thead><tbody>${rows.map((b) => {
         const e = events[b.eventId];
-        return `<tr><td><b>${esc(e.title)}</b><br><span style="color:var(--muted)">${esc(e.place)}</span></td>
+        return `<tr><td><b>${esc(e.label)}</b><br>${esc(e.title)}<br><span style="color:var(--muted)">${esc(e.place)}</span></td>
           <td>${b.slot ? `<b>${fmt(b.slot)}</b><br>${esc(b.room)}` : fmt(e.date)}</td>
           <td>${b.email ? esc(b.email) : b.via === "telefono" ? "telefono (SMS)" : "—"}<br><span style="color:var(--muted)">${b.companions.length ? `+ ${b.companions.length} accompagnatori` : ""}</span></td>
           <td class="status ${b.status}">${b.status === "confermato" ? "Confermato" : "Da confermare"}</td>

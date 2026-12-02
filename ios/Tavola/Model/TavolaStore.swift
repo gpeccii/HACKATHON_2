@@ -60,19 +60,11 @@ final class TavolaStore {
     var myBookings: [Booking] { bookings.filter { myBookingIDs.contains($0.id) } }
     var myProposals: [Proposal] { proposals.filter { myProposalIDs.contains($0.id) } }
 
-    /// Il prossimo posto prenotato (per la schermata Oggi).
+    /// Il prossimo posto prenotato (per la schermata Home).
     var nextBooking: (event: TableEvent, booking: Booking)? {
         myBookings.compactMap { booking in event(booking.eventID).map { (event: $0, booking: booking) } }
             .filter { $0.event.date > .now.addingTimeInterval(-3600) }
             .min { $0.event.date < $1.event.date }
-    }
-
-    /// "Per te": eventi di comunità ordinati per interesse. Vuoto senza consenso o senza dati.
-    var forYou: [TableEvent] {
-        guard ConsentKey.isGranted(ConsentKey.interests), !interests.isEmpty else { return [] }
-        return upcomingEvents
-            .filter { !$0.kind.isPrevention && (interests[$0.kind] ?? 0) > 0 && booking(for: $0) == nil }
-            .sorted { (interests[$0.kind] ?? 0) > (interests[$1.kind] ?? 0) }
     }
 
     // MARK: - Collegamento al server
@@ -221,10 +213,10 @@ final class TavolaStore {
         let code = "TV-" + String(event.id.uppercased().prefix(3)) + "-" + String(Int.random(in: 1000...9999))
         bookings.append(Booking(id: id, eventID: event.id, code: code, companions: companions, role: role, status: event.kind.isPrevention ? "richiesta" : "confermato"))
         myBookingIDs.insert(id)
-        points += 10
+        points += PointsRule.booking
     }
 
-    /// "Salute! ti chiama": telefona a un familiare che ha dato il suo consenso.
+    /// "Coperto ti chiama": telefona a un familiare che ha dato il suo consenso.
     func requestCall(to number: String, name: String, event: TableEvent, consent: Bool) async -> Bool {
         lastError = nil
         return await post("/api/call", ["to": number, "name": name, "eventId": event.id, "consent": consent], as: CallResult.self) != nil
@@ -278,7 +270,7 @@ final class TavolaStore {
         if isOnline {
             Task { _ = await post("/api/answer", ["index": index, "ageGroup": "over65", "neighborhood": homeNeighborhood], as: AnswerResult.self) }
         } else {
-            points += 2
+            points += PointsRule.quiz
         }
     }
 

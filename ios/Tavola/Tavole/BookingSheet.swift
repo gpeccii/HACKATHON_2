@@ -1,12 +1,11 @@
 import SwiftUI
 
 /// Prenotazione. Per la prevenzione è una richiesta di appuntamento alla ASL:
-/// serve l'email (con consenso) per ricevere la conferma con orario e ambulatorio.
+/// l'email è quella dell'account e, con il consenso, riceve la conferma con orario e ambulatorio.
 struct BookingSheet: View {
     @Environment(TavolaStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let eventID: String
-    @AppStorage("profile.email") private var email = ""
     @State private var hasDocument = false
     @State private var emailConsent = false
     @State private var bringsFriend = false
@@ -29,18 +28,18 @@ struct BookingSheet: View {
                             .tint(Theme.ok)
                             .frame(minHeight: Theme.controlHeight)
                         } footer: {
-                            Text(event.requirement == .doctorRequest ? "Salute! organizza solo la mattina: non suggerisce analisi e non mostra risultati." : "Portala con te il giorno dell'appuntamento.")
+                            Text(event.requirement == .doctorRequest ? "Coperto organizza solo la mattina: non suggerisce analisi e non mostra risultati." : "Portala con te il giorno dell'appuntamento.")
                         }
                     }
 
                     if isASL {
                         Section {
-                            TextField("La tua email", text: $email)
-                                .font(.title3)
-                                .keyboardType(.emailAddress)
-                                .textContentType(.emailAddress)
-                                .textInputAutocapitalization(.never)
-                                .autocorrectionDisabled()
+                            LabeledContent("Email") {
+                                Text(Account.email)
+                                    .foregroundStyle(Theme.ink)
+                            }
+                            .font(.title3)
+                            .frame(minHeight: Theme.controlHeight)
                             Toggle(isOn: $emailConsent) {
                                 Text("La ASL può usare questa email solo per mandarmi la conferma dell'appuntamento")
                                     .font(.headline)
@@ -48,9 +47,9 @@ struct BookingSheet: View {
                             .tint(Theme.ok)
                             .frame(minHeight: Theme.controlHeight)
                         } header: {
-                            Text("Conferma via email")
+                            Text("Conferma dell'appuntamento")
                         } footer: {
-                            Text("La ASL riceve la richiesta, sceglie l'orario e l'ambulatorio e ti manda l'email. Nell'app vedrai \"In attesa\" finché non conferma.")
+                            Text("La ASL ti manda l'appuntamento via email, con orario e ambulatorio. Qualche giorno prima ti telefona per chiederti conferma.")
                         }
                     }
 
@@ -100,8 +99,7 @@ struct BookingSheet: View {
             .safeAreaInset(edge: .bottom) {
                 if let event = store.event(eventID) {
                     Button(action: confirm) {
-                        BigButtonLabel(title: isSending ? "Invio…" : (event.kind.isPrevention ? "Richiedi l'appuntamento" : "Conferma il posto"),
-                                       systemImage: event.kind.isPrevention ? "envelope.fill" : "checkmark")
+                        BigButtonLabel(title: isSending ? "Invio…" : "Prenota il mio posto", systemImage: "chair.fill")
                     }
                     .buttonStyle(.borderedProminent)
                     .buttonBorderShape(.capsule)
@@ -114,15 +112,10 @@ struct BookingSheet: View {
         }
     }
 
-    private var emailLooksValid: Bool {
-        let parts = email.trimmingCharacters(in: .whitespaces).split(separator: "@")
-        return parts.count == 2 && parts[1].contains(".")
-    }
-
     private func canConfirm(_ event: TableEvent) -> Bool {
         let needsDocument = event.requirement == .aslInvitation || event.requirement == .doctorRequest
         let friendOK = !bringsFriend || !friendName.trimmingCharacters(in: .whitespaces).isEmpty
-        let emailOK = !event.kind.isPrevention || (emailLooksValid && emailConsent)
+        let emailOK = !event.kind.isPrevention || emailConsent
         return (!needsDocument || hasDocument) && friendOK && emailOK && event.freeSeats >= (bringsFriend ? 2 : 1)
     }
 
@@ -132,7 +125,7 @@ struct BookingSheet: View {
         isSending = true
         Task {
             let ok = await store.book(event, companions: companions, role: role,
-                                      email: event.kind.isPrevention ? email.trimmingCharacters(in: .whitespaces) : nil,
+                                      email: event.kind.isPrevention ? Account.email : nil,
                                       emailConsent: emailConsent)
             isSending = false
             if ok { dismiss() }
