@@ -1,0 +1,17 @@
+{
+  "name": "tavola-server",
+  "version": "0.1.0",
+  "description": "Tavola · Un posto a tavola: server della demo (diretta, chiamate vocali, chatbot).",
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=../.env server.js"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "license": "SEE LICENSE IN ../LICENSE",
+  "dependencies": {
+    "nodemailer": "^10.6.2",
+    "ws": "^8.23.1"
+  }
+}

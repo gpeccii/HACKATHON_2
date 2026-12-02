@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>TavolaServerURL</key>
+	<string>$(TAVOLA_SERVER)</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<!-- L'hub di casa parla in http sulla rete locale (prototipo). -->
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+</dict>
+</plist>

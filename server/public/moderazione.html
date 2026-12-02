@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Salute! · Moderazione</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --ink: #1d1d1f; --muted: #5f5f66; --paper: #f5f5f7; --tomato: #c7331a; --green: #0c733d; --amber: #8a5a00; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.5 Inter, system-ui, sans-serif; }
+    main { max-width: 920px; margin: 0 auto; padding: 32px 20px 60px; }
+    .kicker { color: var(--tomato); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: 13px; }
+    h1 { font-size: 40px; letter-spacing: -0.03em; margin: 4px 0 6px; }
+    .lead { color: var(--muted); margin: 0 0 28px; }
+    .empty { background: var(--paper); border-radius: 24px; padding: 28px; color: var(--muted); }
+    article { background: var(--paper); border-radius: 28px; padding: 24px; margin-bottom: 16px; display: grid; gap: 12px; }
+    article h2 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+    .meta { color: var(--muted); }
+    .tags { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tag { padding: 5px 12px; border-radius: 999px; background: #fff; font-weight: 600; font-size: 14px; }
+    .ai { background: #fff; border-radius: 20px; padding: 16px 18px; }
+    .ai b { display: block; margin-bottom: 6px; }
+    .ai ul { margin: 6px 0; padding-left: 20px; }
+    .consigliata { color: var(--green); } .da_modificare { color: var(--amber); } .sconsigliata { color: var(--tomato); }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    button { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 14px 24px; min-height: 52px; cursor: pointer; }
+    .ok { background: var(--green); color: #fff; } .no { background: #fff; color: var(--tomato); }
+    .done { font-weight: 700; } .done.approvata { color: var(--green); } .done.rifiutata { color: var(--tomato); }
+    .pending { color: var(--muted); font-style: italic; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="kicker">Casa di Comunità · San Paolo</div>
+    <h1>Proposte dei cittadini</h1>
+    <p class="lead">Chiunque può proporre un evento di comunità, in chat o al telefono. L'IA dà un primo parere; decide sempre una persona. Gli eventi di prevenzione li organizza la ASL.</p>
+    <section id="list" aria-live="polite"><p class="empty">Nessuna proposta per ora.</p></section>
+  </main>
+  <script type="module">
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const decisionLabel = { consigliata: "L'IA la consiglia", da_modificare: "L'IA suggerisce modifiche", sconsigliata: "L'IA la sconsiglia" };
+    const viaLabel = { app: "dall'app", telefono: "al telefono", telegram: "su Telegram", whatsapp: "su WhatsApp" };
+    function render(state) {
+      const list = state.proposals ?? [];
+      if (!list.length) { $("list").innerHTML = `<p class="empty">Nessuna proposta per ora.</p>`; return; }
+      $("list").innerHTML = list.map((p) => {
+        const when = p.dateISO && !isNaN(Date.parse(p.dateISO)) ? new Date(p.dateISO).toLocaleString("it-IT", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "data da definire";
+        const review = p.review
+          ? `<div class="ai"><b class="${p.review.decision}">🤖 ${decisionLabel[p.review.decision]}</b><ul>${p.review.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>${p.review.suggestion ? `<div>💡 ${esc(p.review.suggestion)}</div>` : ""}</div>`
+          : `<div class="ai pending">🤖 L'IA sta valutando…</div>`;
+        const actions = p.status === "approvata" || p.status === "rifiutata"
+          ? `<div class="done ${p.status}">${p.status === "approvata" ? "✅ Approvata: è nell'app" : "✖️ Non approvata"}</div>`
+          : `<div class="actions"><button class="ok" data-id="${p.id}" data-ok="1">Approva e pubblica</button><button class="no" data-id="${p.id}">Non approvare</button></div>`;
+        return `<article><div class="tags"><span class="tag">${esc(p.kind)}</span><span class="tag">${p.seats} posti</span><span class="tag">proposta ${viaLabel[p.via] ?? ""}</span></div>
+          <h2>${esc(p.title)}</h2><div class="meta">${esc(when)} · ${esc(p.place)}<br>${esc(p.description)}<br>Proposta da ${esc(p.by)}</div>${review}${actions}</article>`;
+      }).join("");
+    }
+    $("list").addEventListener("click", async (e) => {
+      const b = e.target.closest("button[data-id]");
+      if (!b) return;
+      b.disabled = true;
+      await fetch("/api/proposals/decide", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: b.dataset.id, approve: !!b.dataset.ok }) });
+    });
+    const connect = () => {
+      const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
+      ws.onmessage = (m) => { const msg = JSON.parse(m.data); if (msg.type === "state") render(msg.state); };
+      ws.onclose = () => setTimeout(connect, 1000);
+    };
+    connect();
+  </script>
+</body>
+</html>

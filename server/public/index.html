@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Salute! dal vivo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --cream: #ffffff; --ink: #1d1d1f; --muted: #5f5f66; --line: #ececf0; --tomato: #c7331a; --green: #0c733d; --paper: #f5f5f7; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--cream); color: var(--ink); font: 16px/1.45 Inter, system-ui, sans-serif; min-height: 100vh; }
+    h1, h2, .serif { font-family: Inter, system-ui, sans-serif; font-weight: 800; letter-spacing: -0.03em; margin: 0; }
+    .gingham { height: 14px; background-color: #fff;
+      background-image: linear-gradient(90deg, rgba(214,56,31,.35) 50%, transparent 50%), linear-gradient(rgba(214,56,31,.35) 50%, transparent 50%);
+      background-size: 28px 28px; }
+    header { display: flex; justify-content: space-between; align-items: end; padding: 22px 40px 10px; gap: 20px; flex-wrap: wrap; }
+    header h1 { font-size: clamp(32px, 4vw, 52px); }
+    header .kicker { color: var(--tomato); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: 13px; }
+    .status { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill { padding: 6px 12px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); font-size: 13px; font-weight: 600; }
+    .pill.on { color: var(--green); } .pill.off { color: var(--muted); }
+    main { display: grid; grid-template-columns: 380px minmax(0, 1fr) 360px; gap: 28px; padding: 18px 40px 40px; align-items: start; }
+    .card { background: var(--paper); border-radius: 30px; padding: 24px; }
+
+    /* Chiamata */
+    .call h2 { font-size: 28px; margin-bottom: 6px; }
+    .call p { color: var(--muted); margin: 0 0 16px; }
+    label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin: 12px 0 6px; text-transform: uppercase; letter-spacing: .06em; }
+    input, select { width: 100%; font: inherit; font-size: 18px; padding: 14px 16px; border-radius: 16px; border: 0; background: #fff; color: var(--ink); }
+    button { font: inherit; cursor: pointer; border: 0; }
+    .big { width: 100%; margin-top: 18px; padding: 18px; border-radius: 999px; background: var(--tomato); color: #fff; font-size: 20px; font-weight: 700; display: flex; gap: 10px; justify-content: center; align-items: center; transition: transform .15s; }
+    .big:hover { transform: translateY(-1px); }
+    .big:disabled { opacity: .5; cursor: default; }
+    .steps { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; }
+    .steps li { display: flex; gap: 12px; align-items: center; color: var(--muted); font-weight: 600; transition: color .3s; }
+    .steps li span { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--cream); border: 1px solid var(--line); font-size: 15px; }
+    .steps li.done { color: var(--ink); } .steps li.done span { background: var(--green); color: #fff; border-color: transparent; }
+    .steps li.now { color: var(--tomato); } .steps li.now span { background: var(--tomato); color: #fff; border-color: transparent; animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { transform: scale(1.12); } }
+    .said { margin-top: 14px; font-size: 22px; font-weight: 700; min-height: 30px; }
+
+    /* Tavolo */
+    .stage { display: grid; gap: 18px; justify-items: center; }
+    .hero { position: relative; width: 100%; border-radius: 28px; overflow: hidden; min-height: 170px; display: flex; align-items: end; }
+    .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 20%, rgba(0,0,0,.65)); }
+    .hero div { position: relative; z-index: 1; padding: 20px 24px; color: #fff; }
+    .hero h2 { font-size: clamp(26px, 2.6vw, 38px); }
+    #table { width: min(520px, 100%); height: auto; }
+    .count { font-size: 34px; font-weight: 800; text-align: center; letter-spacing: -0.03em; }
+    .count small { display: block; font: 600 15px Inter, sans-serif; color: var(--muted); }
+    .chair { transition: fill .6s, transform .6s; transform-box: fill-box; transform-origin: center; }
+    .chair.new { animation: pop .9s ease; }
+    @keyframes pop { 0% { transform: scale(0); } 60% { transform: scale(1.4); } 100% { transform: scale(1); } }
+
+    /* Diretta */
+    .feed h2 { font-size: 24px; margin-bottom: 12px; }
+    .feed ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .feed li { padding: 12px 14px; border-radius: 18px; background: #fff; animation: slide .4s ease; }
+    .feed li b { display: block; font-size: 12px; color: var(--muted); font-weight: 600; }
+    @keyframes slide { from { opacity: 0; transform: translateY(-6px); } }
+    .goal { margin-top: 18px; }
+    .bar { height: 14px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 10px 0 6px; }
+    .bar i { display: block; height: 100%; background: var(--tomato); border-radius: 999px; transition: width 1s; }
+    @media (max-width: 1200px) { main { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="kicker">Un posto a tavola · San Paolo</div>
+      <h1>Salute! dal vivo</h1>
+    </div>
+    <div class="status" id="status"></div>
+  </header>
+
+  <main>
+    <section class="card call" aria-label="Salute ti chiama">
+      <h2>Salute! ti chiama</h2>
+      <p>Una telefonata vera, per chi non usa lo smartphone. Si risponde a voce.</p>
+      <label for="name">Nome</label>
+      <input id="name" value="Maria" autocomplete="off">
+      <label for="phone">Numero (vuoto = numero di prova)</label>
+      <input id="phone" placeholder="numero di prova configurato" inputmode="tel" autocomplete="off">
+      <label for="event">Tavola</label>
+      <select id="event"></select>
+      <label style="display:flex;gap:10px;align-items:flex-start;text-transform:none;letter-spacing:0;font-size:16px;color:var(--ink);font-weight:600;margin-top:16px"><input type="checkbox" id="consent" style="width:24px;height:24px;margin:0"> La persona sa che verrà chiamata e ha detto sì</label>
+      <button class="big" id="call">📞 Chiama adesso</button>
+      <ol class="steps" id="steps">
+        <li data-step="squilla"><span>1</span>Squilla</li>
+        <li data-step="in linea"><span>2</span>Risponde, Tavola parla</li>
+        <li data-step="voce"><span>3</span>Risponde a voce</li>
+        <li data-step="prenotato"><span>4</span>Posto prenotato</li>
+        <li data-step="sms"><span>5</span>Biglietto per SMS</li>
+      </ol>
+      <div class="said" id="said"></div>
+    </section>
+
+    <section class="stage" aria-label="La tavola">
+      <div class="hero" id="hero"><img id="hero-img" alt=""><div><div class="kicker" style="color:#ffd9cf" id="hero-kind"></div><h2 id="hero-title"></h2></div></div>
+      <svg id="table" viewBox="0 0 520 520" role="img" aria-label="Tavolo rotondo con le sedie"></svg>
+      <div class="count" id="count"></div>
+    </section>
+
+    <section class="card feed" aria-live="polite">
+      <h2>In diretta</h2>
+      <ol id="feed"></ol>
+      <div class="goal" id="goal"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    const $ = (id) => document.getElementById(id);
+    let state, info, featured = "mammo-sp", lastTaken = null, steps = new Set();
+
+    const ws = () => {
+      const s = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
+      s.onmessage = (m) => {
+        const msg = JSON.parse(m.data);
+        if (msg.type === "state") { state = msg.state; render(); }
+        if (msg.type === "info") { info = msg.info; renderStatus(); }
+        if (msg.type === "feed") onFeed(msg.item);
+      };
+      s.onclose = () => setTimeout(ws, 1000);
+    };
+    ws();
+
+    function renderStatus() {
+      const pill = (on, text) => `<span class="pill ${on ? "on" : "off"}">${on ? "●" : "○"} ${text}</span>`;
+      $("status").innerHTML = pill(info.twilio && info.publicUrl, "Telefonate") + pill(!String(info.ai).startsWith("spenta"), `IA · ${info.ai}`) + pill(info.voice === "ElevenLabs", `Voce · ${info.voice}`) + pill(!!info.telegram, info.telegram ? `@${info.telegram}` : "Telegram");
+    }
+
+    function render() {
+      const ev = state.events.find((e) => e.id === featured) ?? state.events[0];
+      if (!$("event").options.length) {
+        $("event").innerHTML = state.events.map((e) => `<option value="${e.id}">${e.title}</option>`).join("");
+        $("event").value = featured;
+      }
+      $("hero-img").src = `foto/${ev.photo}.jpg`;
+      $("hero-kind").textContent = ev.label;
+      $("hero-title").textContent = ev.title;
+      drawTable(ev);
+      const free = ev.seats - ev.taken;
+      $("count").innerHTML = `${ev.taken} a tavola<small>${free === 1 ? "1 posto libero" : `${free} posti liberi`} · ${new Date(ev.date).toLocaleString("it-IT", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</small>`;
+      const g = state.goal;
+      $("goal").innerHTML = `<div class="serif" style="font-size:20px;font-weight:800">${g.title}</div><div class="bar"><i style="width:${Math.min(100, (g.current / g.target) * 100)}%"></i></div><div style="color:var(--muted);font-size:14px">${g.current.toFixed(1)}% su ${g.target}% · media italiana ${g.national}%</div>`;
+      const call = state.calls.at(-1);
+      if (call) {
+        if (call.status === "squilla") mark("squilla");
+        if (call.status === "in linea") { mark("squilla"); mark("in linea"); }
+        if (call.said) { mark("squilla"); mark("in linea"); mark("voce"); $("said").textContent = `«${call.said}»`; }
+        if (call.status === "prenotato") { ["squilla", "in linea", "voce", "prenotato"].forEach(mark); }
+      }
+      if (!$("feed").children.length) state.feed.slice(0, 8).reverse().forEach(onFeed);
+    }
+
+    function mark(step) {
+      steps.add(step);
+      const order = ["squilla", "in linea", "voce", "prenotato", "sms"];
+      const last = Math.max(...[...steps].map((s) => order.indexOf(s)));
+      document.querySelectorAll("#steps li").forEach((li) => {
+        const i = order.indexOf(li.dataset.step);
+        li.className = steps.has(li.dataset.step) ? (i === last && i < 4 ? "now" : "done") : "";
+      });
+    }
+
+    // Tavolo rotondo visto dall'alto: una sedia per posto (fino a 24), le nuove "esplodono".
+    function drawTable(ev) {
+      const n = Math.min(ev.seats, 24);
+      const filled = Math.round((ev.taken / ev.seats) * n);
+      const prevFilled = lastTaken == null ? filled : Math.round((lastTaken / ev.seats) * n);
+      lastTaken = ev.taken;
+      const cx = 260, cy = 260, R = 215;
+      let chairs = "";
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+        const x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R;
+        const isNew = i >= prevFilled && i < filled;
+        chairs += `<circle class="chair${isNew ? " new" : ""}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="19" fill="${i < filled ? (isNew ? "#c7331a" : "#ef7d66") : "#e5e5ea"}" stroke="#fff" stroke-width="4"/>`;
+      }
+      $("table").innerHTML = `
+        <circle cx="${cx}" cy="${cy}" r="170" fill="#f5f5f7"/>
+        <text x="${cx}" y="${cy + 10}" text-anchor="middle" font-size="96" font-weight="800" font-family="Inter, sans-serif" fill="#1d1d1f">${ev.taken}</text>
+        <text x="${cx}" y="${cy + 50}" text-anchor="middle" font-size="22" font-weight="600" font-family="Inter, sans-serif" fill="#5f5f66">a tavola</text>
+        ${chairs}`;
+    }
+
+    function onFeed(item) {
+      if (item.kind === "sms") mark("sms");
+      const li = document.createElement("li");
+      li.innerHTML = `<b>${new Date(item.t).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })} · ${item.via ?? item.kind}</b>`;
+      li.append(document.createTextNode(item.text));
+      $("feed").prepend(li);
+      while ($("feed").children.length > 9) $("feed").lastChild.remove();
+    }
+
+    $("event").onchange = (e) => { featured = e.target.value; lastTaken = null; render(); };
+    $("call").onclick = async () => {
+      steps = new Set(); mark("squilla"); $("said").textContent = "";
+      $("call").disabled = true;
+      const res = await fetch("/api/call", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: $("name").value, to: $("phone").value.trim() || undefined, eventId: $("event").value, consent: $("consent").checked }) }).then((r) => r.json());
+      $("call").disabled = false;
+      if (res.error) { $("said").textContent = `⚠️ ${res.error}`; steps = new Set(); mark("squilla"); document.querySelectorAll("#steps li").forEach((li) => (li.className = "")); }
+    };
+  </script>
+</body>
+</html>

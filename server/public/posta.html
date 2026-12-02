@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Casella email dimostrativa</title>
+  <style>
+    body { margin: 0; background: #f5f5f7; color: #1d1d1f; font: 16px/1.5 -apple-system, system-ui, sans-serif; }
+    main { max-width: 720px; margin: 0 auto; padding: 28px 16px 60px; }
+    h1 { font-size: 30px; letter-spacing: -0.02em; margin: 0 0 4px; }
+    p.lead { color: #5f5f66; margin: 0 0 20px; }
+    article { background: #fff; border-radius: 22px; padding: 18px; margin-bottom: 18px; box-shadow: 0 10px 30px #0000000f; }
+    .meta { color: #5f5f66; font-size: 14px; margin-bottom: 12px; }
+    .empty { background: #fff; border-radius: 22px; padding: 26px; color: #5f5f66; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>📬 Posta in arrivo</h1>
+    <p class="lead">Casella dimostrativa: qui arrivano le email di conferma della ASL quando non è configurato un server di posta reale.</p>
+    <section id="list"><p class="empty">Nessuna email per ora.</p></section>
+  </main>
+  <script type="module">
+    const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    async function load() {
+      const mails = await fetch("/api/outbox").then((r) => r.json());
+      if (!mails.length) return;
+      document.getElementById("list").innerHTML = mails.map((m) => `<article><div class="meta">A: ${esc(m.to)} · ${new Date(m.t).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })} · ${m.sent ? "inviata davvero" : "dimostrativa"}<br><b>${esc(m.subject)}</b></div>${m.html}</article>`).join("");
+    }
+    load();
+    setInterval(load, 2000);
+  </script>
+</body>
+</html>
