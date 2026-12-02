@@ -76,12 +76,10 @@ export function createTwilio(tavola, getPublicUrl) {
     const when = spokenWhen(event.date);
     return {
       ask: `Ciao${comma}, sono Coperto, l'assistente automatico. Ti chiamo da parte di ${by || "un tuo familiare"}: ti ha segnato per ${spokenEvent(event)}, ${when}, ${event.place}. Confermi che vieni? Dimmi sì o no.`,
-      yes: event.prevention
-        ? `Perfetto${comma}, mando la richiesta alla ASL: l'orario ti arriva per SMS. Ciao!`
-        : `Perfetto${comma}, ci vediamo ${when}. Ti mando un SMS con i dettagli. Ciao!`,
+      yes: `Grazie${comma}, ti ho mandato un SMS di riepilogo. Ciao!`,
       no: `Va bene${comma}, nessun problema. Ciao!`,
-      unclear: "Scusa, non ho sentito. Vieni? Sì o no?",
-      silence: who ? `${who}, ci sei? Sì o no?` : "Ci sei? Sì o no?",
+      unclear: "Scusa, non ho sentito. Dì sì o premi 1. Dì no o premi 2.",
+      silence: who ? `${who}, ci sei? Dì sì o premi 1. Dì no o premi 2.` : "Ci sei? Dì sì o premi 1. Dì no o premi 2.",
       later: "Va bene, ci sentiamo un'altra volta. Ciao!",
       stop: "Va bene, non ti chiamo più. Ciao!",
     };
@@ -110,7 +108,9 @@ export function createTwilio(tavola, getPublicUrl) {
     if (!c) return `<Response><Hangup/></Response>`;
     const event = tavola.event(c.eventId);
     const digits = form.get("Digits");
-    const said = (form.get("SpeechResult") ?? (digits === "1" ? "sì" : digits === "2" ? "no" : "")).trim();
+    // I tasti vincono sulla voce: 1 = sì, 2 = no, anche se il microfono ha sentito altro.
+    const key = digits === "1" ? "sì" : digits === "2" ? "no" : null;
+    const said = (key ?? form.get("SpeechResult") ?? "").trim();
 
     // Silenzio: si richiede al massimo due volte, poi un saluto gentile.
     if (!said) {
@@ -140,7 +140,7 @@ export function createTwilio(tavola, getPublicUrl) {
     // Sì e no netti si capiscono subito; l'IA serve solo per le altre frasi.
     const quick = quickConfirm(said);
     const confidence = Number(form.get("Confidence") ?? 1);
-    if (!quick && !digits && confidence < 0.35 && said.split(" ").length < 3) return gather(c, await speak(c.lines.unclear));
+    if (!quick && confidence < 0.35 && said.split(" ").length < 3) return gather(c, await speak(c.lines.unclear));
     const r = quick ? { intent: quick, companions: 0, companionNames: [] } : await understandVoice(said, event);
 
     if (r.intent === "si") {
@@ -155,7 +155,7 @@ export function createTwilio(tavola, getPublicUrl) {
       }
       c.status = "prenotato";
       tavola.changed();
-      if (!event.prevention) sendTicket(c.toRaw, event, booking).catch((err) => tavola.log("sms", `SMS non inviato: ${err.message}`));
+      sendTicket(c.toRaw, event, booking).catch((err) => tavola.log("sms", `SMS non inviato: ${err.message}`));
       return hangUp(c.lines.yes);
     }
     if (r.intent === "no" || r.intent === "altro_giorno") {
@@ -186,7 +186,7 @@ export function createTwilio(tavola, getPublicUrl) {
   async function sendTicket(to, event, booking) {
     if (!to) return;
     const when = new Date(event.date).toLocaleString("it-IT", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" });
-    const body = `Coperto · Un posto a tavola\n${event.title}${event.prevention ? ` (${event.label})` : ""}\n${when}\n${event.place}\nCodice: ${booking.code}${event.breakfast ? `\nDopo: ${event.breakfast}` : ""}`;
+    const body = `Coperto · Un posto a tavola\n${event.title}${event.prevention ? ` (${event.label})` : ""}\n${when}\n${event.place}${event.prevention ? "\nIn attesa della ASL: ti mandiamo un altro SMS con l'orario confermato" : ""}\nCodice: ${booking.code}${event.breakfast ? `\nDopo: ${event.breakfast}` : ""}`;
     await api("Messages.json", { To: to, From: from, Body: body });
     tavola.log("sms", `✉️ Biglietto inviato per SMS a ${mask(to)}`);
   }
